@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:imh/database/models/check_in_task.dart';
 import 'package:imh/repositories/check_in_task_repository.dart';
@@ -16,8 +17,10 @@ class _CheckInTaskFormPageState extends State<CheckInTaskFormPage> {
   final _formKey = GlobalKey<FormState>();
   final _titleController = TextEditingController();
   final _frequencyController = TextEditingController();
+  final _opensAtController = TextEditingController();
   bool _isEnabled = true;
   bool _isSubmitting = false;
+  String? _opensAt;
   final _repository = CheckInTaskRepository();
 
   bool get _isEditing => widget.task != null;
@@ -29,6 +32,10 @@ class _CheckInTaskFormPageState extends State<CheckInTaskFormPage> {
       _titleController.text = widget.task!.title;
       _frequencyController.text = widget.task!.frequency.toString();
       _isEnabled = widget.task!.isEnabled;
+      _opensAt = widget.task!.opensAt;
+      if (_opensAt != null) {
+        _opensAtController.text = '每天 $_opensAt 后可打卡';
+      }
     } else {
       _frequencyController.text = '1';
     }
@@ -38,6 +45,7 @@ class _CheckInTaskFormPageState extends State<CheckInTaskFormPage> {
   void dispose() {
     _titleController.dispose();
     _frequencyController.dispose();
+    _opensAtController.dispose();
     super.dispose();
   }
 
@@ -52,6 +60,7 @@ class _CheckInTaskFormPageState extends State<CheckInTaskFormPage> {
         title: _titleController.text,
         frequency: int.tryParse(_frequencyController.text) ?? 1,
         isEnabled: _isEnabled,
+        opensAt: _opensAt,
       );
       await _repository.update(updated);
     } else {
@@ -59,6 +68,7 @@ class _CheckInTaskFormPageState extends State<CheckInTaskFormPage> {
         title: _titleController.text,
         frequency: int.tryParse(_frequencyController.text) ?? 1,
         isEnabled: _isEnabled,
+        opensAt: _opensAt,
       );
       await _repository.create(task);
     }
@@ -66,6 +76,102 @@ class _CheckInTaskFormPageState extends State<CheckInTaskFormPage> {
     if (mounted) {
       Navigator.of(context).pop(true);
     }
+  }
+
+  void _showTimePicker() {
+    final parts = _opensAt?.split(':');
+    int initialHour = parts != null ? int.parse(parts[0]) : 8;
+    int initialMinute = parts != null ? int.parse(parts[1]) : 0;
+    FixedExtentScrollController hourController =
+        FixedExtentScrollController(initialItem: initialHour);
+    FixedExtentScrollController minuteController =
+        FixedExtentScrollController(initialItem: initialMinute);
+
+    showModalBottomSheet(
+      context: context,
+      builder: (context) {
+        return Container(
+          height: 280,
+          color: Theme.of(context).colorScheme.surface,
+          child: Column(
+            children: [
+              Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: AppTheme.spacing.lg,
+                  vertical: AppTheme.spacing.md,
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: const Text('取消'),
+                    ),
+                    Text(
+                      '选择开放时间',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    TextButton(
+                      onPressed: () {
+                        final time =
+                            '${initialHour.toString().padLeft(2, '0')}:${initialMinute.toString().padLeft(2, '0')}';
+                        setState(() {
+                          _opensAt = time;
+                          _opensAtController.text = '每天 $time 后可打卡';
+                        });
+                        Navigator.pop(context);
+                      },
+                      child: const Text('确定'),
+                    ),
+                  ],
+                ),
+              ),
+              const Divider(height: 1),
+              Expanded(
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: CupertinoPicker(
+                        scrollController: hourController,
+                        itemExtent: 40,
+                        onSelectedItemChanged: (index) => initialHour = index,
+                        children: List.generate(
+                          24,
+                          (i) => Center(
+                            child: Text(
+                              i.toString().padLeft(2, '0'),
+                              style: const TextStyle(fontSize: 22),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const Text(':', style: TextStyle(fontSize: 22)),
+                    Expanded(
+                      child: CupertinoPicker(
+                        scrollController: minuteController,
+                        itemExtent: 40,
+                        onSelectedItemChanged: (index) =>
+                            initialMinute = index,
+                        children: List.generate(
+                          60,
+                          (i) => Center(
+                            child: Text(
+                              i.toString().padLeft(2, '0'),
+                              style: const TextStyle(fontSize: 22),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
   }
 
   @override
@@ -106,6 +212,29 @@ class _CheckInTaskFormPageState extends State<CheckInTaskFormPage> {
                   prefixIcon: Icon(Icons.repeat),
                 ),
                 keyboardType: TextInputType.number,
+              ),
+              SizedBox(height: AppTheme.spacing.md),
+              TextFormField(
+                controller: _opensAtController,
+                readOnly: true,
+                showCursor: false,
+                decoration: InputDecoration(
+                  labelText: '每日开放时间',
+                  hintText: '全天可打卡',
+                  prefixIcon: const Icon(Icons.access_time),
+                  suffixIcon: _opensAt != null
+                      ? IconButton(
+                          icon: const Icon(Icons.clear),
+                          onPressed: () {
+                            setState(() {
+                              _opensAt = null;
+                              _opensAtController.clear();
+                            });
+                          },
+                        )
+                      : null,
+                ),
+                onTap: () => _showTimePicker(),
               ),
               SizedBox(height: AppTheme.spacing.md),
               SwitchListTile(

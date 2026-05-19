@@ -22,6 +22,7 @@ class CarPageState extends State<CarPage> {
   List<Car> _cars = [];
   Map<int, CarFuelStats> _fuelStatsMap = {};
   bool _loading = true;
+  int _refreshVersion = 0;
 
   @override
   void initState() {
@@ -47,6 +48,7 @@ class CarPageState extends State<CarPage> {
         _cars = cars;
         _fuelStatsMap = fuelStatsMap;
         _loading = false;
+        _refreshVersion++;
       });
     }
   }
@@ -106,6 +108,7 @@ class CarPageState extends State<CarPage> {
         child: CarCard(
           car: car,
           stats: _fuelStatsMap[car.id!] ?? const CarFuelStats(),
+          refreshVersion: _refreshVersion,
           onDataChanged: loadData,
         ),
       );

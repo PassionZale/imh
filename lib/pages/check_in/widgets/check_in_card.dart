@@ -45,7 +45,21 @@ class _CheckInCardState extends State<CheckInCard>
     super.dispose();
   }
 
-  bool get _canCheckIn => widget.todayCount < widget.task.frequency;
+  bool get _canCheckIn =>
+      widget.todayCount < widget.task.frequency && _isOpen;
+
+  bool get _isOpen {
+    final opensAt = widget.task.opensAt;
+    if (opensAt == null) return true;
+    final now = DateTime.now();
+    final currentTime =
+        '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
+    return currentTime.compareTo(opensAt) >= 0;
+  }
+
+  bool get _notYetOpen =>
+      widget.task.opensAt != null && !_isOpen &&
+      widget.todayCount < widget.task.frequency;
 
   String get _buttonText {
     if (widget.todayCount == 0) return '打卡';
@@ -85,35 +99,49 @@ class _CheckInCardState extends State<CheckInCard>
                 Expanded(
                   child: Text(widget.task.title, style: textTheme.titleLarge),
                 ),
-                ScaleTransition(
-                  scale: _scaleAnimation,
-                  child: ElevatedButton(
-                    onPressed: _canCheckIn ? _onTap : null,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor:
-                          _canCheckIn ? colorScheme.primary : colorScheme.surfaceContainerHighest,
-                      foregroundColor:
-                          _canCheckIn ? colorScheme.onPrimary : colorScheme.onSurfaceVariant,
-                      disabledBackgroundColor: colorScheme.surfaceContainerHighest,
-                      disabledForegroundColor: colorScheme.onSurfaceVariant,
-                      padding: EdgeInsets.symmetric(
-                        horizontal: AppTheme.spacing.md + AppTheme.spacing.xs,
-                        vertical: 10,
-                      ),
-                      minimumSize: const Size(0, 40),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(AppTheme.radius.md),
-                        side: BorderSide(
-                          color: _canCheckIn
-                              ? colorScheme.primary
-                              : colorScheme.outline,
-                        ),
-                      ),
-                      elevation: 0,
+                if (_notYetOpen)
+                  Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: AppTheme.spacing.md,
+                      vertical: 10,
                     ),
-                    child: Text(_buttonText),
+                    child: Text(
+                      '${widget.task.opensAt} 后可打卡',
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  )
+                else
+                  ScaleTransition(
+                    scale: _scaleAnimation,
+                    child: ElevatedButton(
+                      onPressed: _canCheckIn ? _onTap : null,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor:
+                            _canCheckIn ? colorScheme.primary : colorScheme.surfaceContainerHighest,
+                        foregroundColor:
+                            _canCheckIn ? colorScheme.onPrimary : colorScheme.onSurfaceVariant,
+                        disabledBackgroundColor: colorScheme.surfaceContainerHighest,
+                        disabledForegroundColor: colorScheme.onSurfaceVariant,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: AppTheme.spacing.md + AppTheme.spacing.xs,
+                          vertical: 10,
+                        ),
+                        minimumSize: const Size(0, 40),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(AppTheme.radius.md),
+                          side: BorderSide(
+                            color: _canCheckIn
+                                ? colorScheme.primary
+                                : colorScheme.outline,
+                          ),
+                        ),
+                        elevation: 0,
+                      ),
+                      child: Text(_buttonText),
+                    ),
                   ),
-                ),
               ],
             ),
             SizedBox(height: AppTheme.spacing.md),

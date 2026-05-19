@@ -11,12 +11,14 @@ import 'package:imh/pages/car/fuel_record_form_page.dart';
 class CarCard extends StatelessWidget {
   final Car car;
   final CarFuelStats stats;
+  final int refreshVersion;
   final VoidCallback? onDataChanged;
 
   const CarCard({
     super.key,
     required this.car,
     required this.stats,
+    this.refreshVersion = 0,
     this.onDataChanged,
   });
 
@@ -63,6 +65,7 @@ class CarCard extends StatelessWidget {
             SizedBox(height: AppTheme.spacing.md),
             FuelChart(
               carId: car.id!,
+              refreshVersion: refreshVersion,
               getRecentRecords: CarFuelRecordRepository().getRecentRecords,
               getMonthlyCost: CarFuelRecordRepository().getMonthlyCost,
             ),

@@ -10,6 +10,7 @@ class CheckInTaskRepository {
       'frequency': task.frequency,
       'created_at': task.createdAt,
       'updated_at': task.updatedAt,
+      'opens_at': task.opensAt,
     });
     return task.copyWith(id: id);
   }
@@ -55,6 +56,7 @@ class CheckInTaskRepository {
         'title': task.title,
         'is_enabled': task.isEnabled ? 1 : 0,
         'frequency': task.frequency,
+        'opens_at': task.opensAt,
         'updated_at': now,
       },
       where: 'id = ?',
