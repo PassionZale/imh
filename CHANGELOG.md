@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- 版本自动更新功能：设置页检测更新，App 内下载安装新版本
+- GitHub Actions 自动化发布流程，tag 推送时自动构建 APK 并创建 Release
+
+### Changed
+- 移除 wakelock_plus 依赖（已废弃）
+- 更新 build.sh 和 release.sh 脚本，明确用途区分（本地构建 vs 正式发布）
+
 ## [2.1.0] - 2024-05-07
 
 ### Added
