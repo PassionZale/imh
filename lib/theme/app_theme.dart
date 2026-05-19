@@ -3,7 +3,14 @@ import 'package:flutter/material.dart';
 /// Design System Theme Configuration
 class AppTheme {
   // Spacing Tokens (8px grid)
-  static const spacing = (xs: 4.0, sm: 8.0, md: 16.0, lg: 24.0, xl: 32.0, xxl: 48.0);
+  static const spacing = (
+    xs: 4.0,
+    sm: 8.0,
+    md: 16.0,
+    lg: 24.0,
+    xl: 32.0,
+    xxl: 48.0,
+  );
 
   // Radius Tokens
   static const radius = (sm: 8.0, md: 12.0, lg: 16.0);
@@ -121,7 +128,10 @@ class AppTheme {
       useMaterial3: true,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: colorScheme.surface,
-      textTheme: _textTheme.apply(displayColor: colorScheme.onSurface, bodyColor: colorScheme.onSurface),
+      textTheme: _textTheme.apply(
+        displayColor: colorScheme.onSurface,
+        bodyColor: colorScheme.onSurface,
+      ),
 
       // App Bar Theme
       appBarTheme: AppBarTheme(
@@ -178,7 +188,10 @@ class AppTheme {
           backgroundColor: colorScheme.primary,
           foregroundColor: colorScheme.onPrimary,
           elevation: 0,
-          padding: EdgeInsets.symmetric(horizontal: spacing.lg, vertical: spacing.md),
+          padding: EdgeInsets.symmetric(
+            horizontal: spacing.lg,
+            vertical: spacing.md,
+          ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(radius.md),
           ),
@@ -207,9 +220,7 @@ class AppTheme {
 
       // Icon Button Theme
       iconButtonTheme: IconButtonThemeData(
-        style: IconButton.styleFrom(
-          foregroundColor: colorScheme.primary,
-        ),
+        style: IconButton.styleFrom(foregroundColor: colorScheme.primary),
       ),
 
       // Bottom Navigation Bar Theme
@@ -222,9 +233,7 @@ class AppTheme {
       ),
 
       // Divider
-      dividerTheme: DividerThemeData(
-        color: colorScheme.outline,
-      ),
+      dividerTheme: DividerThemeData(color: colorScheme.outline),
     );
   }
 

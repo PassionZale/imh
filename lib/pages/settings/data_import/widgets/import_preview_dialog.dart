@@ -69,10 +69,7 @@ List<Widget> _buildPreviewItems(
       final r = checkinRecords[i];
       return Padding(
         padding: EdgeInsets.only(bottom: AppTheme.spacing.xs),
-        child: Text(
-          r.date,
-          style: const TextStyle(fontSize: 12),
-        ),
+        child: Text(r.date, style: const TextStyle(fontSize: 12)),
       );
     });
   }

@@ -25,7 +25,9 @@ class EmptyWidget extends StatelessWidget {
           SizedBox(height: AppTheme.spacing.md),
           Text(
             message,
-            style: textTheme.bodyLarge?.copyWith(color: colorScheme.onSurfaceVariant),
+            style: textTheme.bodyLarge?.copyWith(
+              color: colorScheme.onSurfaceVariant,
+            ),
           ),
         ],
       ),

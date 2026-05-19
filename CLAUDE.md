@@ -27,11 +27,16 @@ flutter test
 # Run single test file
 flutter test test/path/to/test.dart
 
-# Build release APK (requires `cider` for version management)
+# Local build APK - 用于开发/调试，APK 在本地
 ./scripts/build.sh patch     # bump patch + build
 ./scripts/build.sh minor     # bump minor + build
 ./scripts/build.sh major     # bump major + build
 ./scripts/build.sh release   # build without version bump
+
+# Release to GitHub - 正式发布，触发 CI/CD 自动构建
+./scripts/release.sh patch   # bump patch + 推送 tag + 触发 Actions
+./scripts/release.sh minor   # bump minor + 推送 tag + 触发 Actions
+./scripts/release.sh major   # bump major + 推送 tag + 触发 Actions
 ```
 
 ## Architecture
@@ -58,6 +63,7 @@ lib/
 │   ├── current_user_service.dart  # Auth state
 │   ├── theme_service.dart         # Theme mode persistence
 │   ├── llm_service.dart           # AI/LLM integration for receipt OCR
+│   ├── version_update_service.dart # GitHub release check & APK download
 │   └── image_service.dart         # Image picking utilities
 └── theme/
     ├── app_colors.dart    # Centralized color definitions
@@ -82,4 +88,6 @@ lib/
 | `shared_preferences` | Key-value persistence |
 | `fl_chart` | Fuel consumption charts |
 | `image_picker` | Camera/gallery image selection |
-| `wakelock_plus` | Keep screen on (debug mode only) |
+| `ota_update` | APK download and installation |
+| `package_info_plus` | App version info |
+| `http` | GitHub API calls |

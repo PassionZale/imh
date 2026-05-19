@@ -46,16 +46,16 @@ class CheckInPageState extends State<CheckInPage> {
     final tasks = results[0] as List<CheckInTask>;
     final todayRecords = results[1] as List<CheckInRecord>;
 
-    final totalDaysFutures = tasks
-        .where((t) => t.id != null)
-        .map((task) async {
+    final totalDaysFutures = tasks.where((t) => t.id != null).map((task) async {
       final records = await _recordRepo.getByTask(task.id!);
       final dateCountMap = <String, int>{};
       for (final r in records) {
         dateCountMap[r.date] = (dateCountMap[r.date] ?? 0) + 1;
       }
       return MapEntry(
-          task.id!, dateCountMap.values.where((c) => c >= task.frequency).length);
+        task.id!,
+        dateCountMap.values.where((c) => c >= task.frequency).length,
+      );
     }).toList();
 
     final totalDaysEntries = await Future.wait(totalDaysFutures);
@@ -77,10 +77,7 @@ class CheckInPageState extends State<CheckInPage> {
 
   Future<void> _onCheckIn(CheckInTask task) async {
     if (task.id == null) return;
-    await _recordRepo.create(CheckInRecord(
-      taskId: task.id!,
-      date: _today,
-    ));
+    await _recordRepo.create(CheckInRecord(taskId: task.id!, date: _today));
     await loadData();
   }
 
@@ -93,18 +90,13 @@ class CheckInPageState extends State<CheckInPage> {
     final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('打卡'),
-      ),
+      appBar: AppBar(title: const Text('打卡')),
       body: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [
-              colorScheme.surface,
-              colorScheme.surfaceContainerHighest,
-            ],
+            colors: [colorScheme.surface, colorScheme.surfaceContainerHighest],
           ),
         ),
         child: _loading

@@ -144,7 +144,12 @@ class _FuelRecordListPageState extends State<FuelRecordListPage> {
           children: [
             // 分组标题
             Padding(
-              padding: EdgeInsets.fromLTRB(AppTheme.spacing.md, AppTheme.spacing.md, AppTheme.spacing.md, 12),
+              padding: EdgeInsets.fromLTRB(
+                AppTheme.spacing.md,
+                AppTheme.spacing.md,
+                AppTheme.spacing.md,
+                12,
+              ),
               child: Text(
                 _formatMonthTitle(month),
                 style: textTheme.titleLarge?.copyWith(
@@ -169,7 +174,8 @@ class _FuelRecordListPageState extends State<FuelRecordListPage> {
               );
             }),
             // 月与月之间的间距
-            if (index < sortedMonths.length - 1) SizedBox(height: AppTheme.spacing.md),
+            if (index < sortedMonths.length - 1)
+              SizedBox(height: AppTheme.spacing.md),
           ],
         );
       },
@@ -228,7 +234,10 @@ class _FuelRecordListPageState extends State<FuelRecordListPage> {
                 // 时间轴线
                 Expanded(
                   child: Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 34, vertical: 30),
+                    margin: const EdgeInsets.symmetric(
+                      horizontal: 34,
+                      vertical: 30,
+                    ),
                     color: isLastInMonth
                         ? Colors.transparent
                         : colorScheme.outline,

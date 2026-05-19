@@ -35,11 +35,9 @@ class _CarListPageState extends State<CarListPage> {
   }
 
   Future<void> _navigateToForm([Car? car]) async {
-    final result = await Navigator.of(context).push<bool>(
-      AppPageRoute(
-        builder: (_) => CarFormPage(car: car),
-      ),
-    );
+    final result = await Navigator.of(
+      context,
+    ).push<bool>(AppPageRoute(builder: (_) => CarFormPage(car: car)));
     if (result == true) {
       _loadCars();
     }
@@ -60,9 +58,7 @@ class _CarListPageState extends State<CarListPage> {
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            style: TextButton.styleFrom(
-              foregroundColor: colorScheme.error,
-            ),
+            style: TextButton.styleFrom(foregroundColor: colorScheme.error),
             child: const Text('删除'),
           ),
         ],
@@ -81,42 +77,40 @@ class _CarListPageState extends State<CarListPage> {
     final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('我的车辆'),
-      ),
+      appBar: AppBar(title: const Text('我的车辆')),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _cars.isEmpty
-              ? const EmptyWidget(
-                  icon: Icons.directions_car_outlined,
-                  message: '暂无车辆',
-                )
-              : ListView.builder(
-                  itemCount: _cars.length,
-                  itemBuilder: (context, index) {
-                    final car = _cars[index];
-                    return Dismissible(
-                      key: ValueKey(car.id),
-                      direction: DismissDirection.endToStart,
-                      confirmDismiss: (_) => _deleteCar(car),
-                      background: Container(
-                        alignment: Alignment.centerRight,
-                        padding: EdgeInsets.only(right: AppTheme.spacing.lg),
-                        color: colorScheme.error,
-                        child: Icon(
-                          Icons.delete_outline,
-                          color: colorScheme.onError,
-                        ),
-                      ),
-                      child: ListTile(
-                        title: Text('${car.brand} ${car.model}'),
-                        subtitle: Text(car.plateNumber),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () => _navigateToForm(car),
-                      ),
-                    );
-                  },
-                ),
+          ? const EmptyWidget(
+              icon: Icons.directions_car_outlined,
+              message: '暂无车辆',
+            )
+          : ListView.builder(
+              itemCount: _cars.length,
+              itemBuilder: (context, index) {
+                final car = _cars[index];
+                return Dismissible(
+                  key: ValueKey(car.id),
+                  direction: DismissDirection.endToStart,
+                  confirmDismiss: (_) => _deleteCar(car),
+                  background: Container(
+                    alignment: Alignment.centerRight,
+                    padding: EdgeInsets.only(right: AppTheme.spacing.lg),
+                    color: colorScheme.error,
+                    child: Icon(
+                      Icons.delete_outline,
+                      color: colorScheme.onError,
+                    ),
+                  ),
+                  child: ListTile(
+                    title: Text('${car.brand} ${car.model}'),
+                    subtitle: Text(car.plateNumber),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => _navigateToForm(car),
+                  ),
+                );
+              },
+            ),
       floatingActionButton: FloatingActionButton(
         onPressed: () => _navigateToForm(),
         child: const Icon(Icons.add),

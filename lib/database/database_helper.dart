@@ -83,9 +83,15 @@ class DatabaseHelper {
     }
     if (oldVersion < 3) {
       // 添加增量计算字段
-      await db.execute('ALTER TABLE car_fuel_record ADD COLUMN mileage_delta INTEGER');
-      await db.execute('ALTER TABLE car_fuel_record ADD COLUMN consumption REAL');
-      await db.execute('ALTER TABLE car_fuel_record ADD COLUMN cost_per_km REAL');
+      await db.execute(
+        'ALTER TABLE car_fuel_record ADD COLUMN mileage_delta INTEGER',
+      );
+      await db.execute(
+        'ALTER TABLE car_fuel_record ADD COLUMN consumption REAL',
+      );
+      await db.execute(
+        'ALTER TABLE car_fuel_record ADD COLUMN cost_per_km REAL',
+      );
     }
     if (oldVersion < 4) {
       await db.execute('ALTER TABLE check_in_tasks ADD COLUMN opens_at TEXT');

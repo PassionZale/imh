@@ -228,10 +228,12 @@ class CarFuelRecordRepository {
       [carId, cutoffStr],
     );
     return results
-        .map((row) => (
-              month: row['month'] as String,
-              totalCost: (row['total_cost'] as num).toDouble(),
-            ))
+        .map(
+          (row) => (
+            month: row['month'] as String,
+            totalCost: (row['total_cost'] as num).toDouble(),
+          ),
+        )
         .toList();
   }
 }

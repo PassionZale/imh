@@ -33,9 +33,7 @@ class CarPageState extends State<CarPage> {
   Future<void> loadData() async {
     final cars = await _carRepo.getAll();
 
-    final fuelStatsFutures = cars
-        .where((c) => c.id != null)
-        .map((car) async {
+    final fuelStatsFutures = cars.where((c) => c.id != null).map((car) async {
       final records = await _fuelRepo.getByCar(car.id!);
       return MapEntry(car.id!, CarFuelStats.calculate(records));
     }).toList();
@@ -62,18 +60,13 @@ class CarPageState extends State<CarPage> {
     final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('车辆'),
-      ),
+      appBar: AppBar(title: const Text('车辆')),
       body: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [
-              colorScheme.surface,
-              colorScheme.surfaceContainerHighest,
-            ],
+            colors: [colorScheme.surface, colorScheme.surfaceContainerHighest],
           ),
         ),
         child: _loading

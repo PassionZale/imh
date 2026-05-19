@@ -82,10 +82,12 @@ class _CheckInTaskFormPageState extends State<CheckInTaskFormPage> {
     final parts = _opensAt?.split(':');
     int initialHour = parts != null ? int.parse(parts[0]) : 8;
     int initialMinute = parts != null ? int.parse(parts[1]) : 0;
-    FixedExtentScrollController hourController =
-        FixedExtentScrollController(initialItem: initialHour);
-    FixedExtentScrollController minuteController =
-        FixedExtentScrollController(initialItem: initialMinute);
+    FixedExtentScrollController hourController = FixedExtentScrollController(
+      initialItem: initialHour,
+    );
+    FixedExtentScrollController minuteController = FixedExtentScrollController(
+      initialItem: initialMinute,
+    );
 
     showModalBottomSheet(
       context: context,
@@ -151,8 +153,7 @@ class _CheckInTaskFormPageState extends State<CheckInTaskFormPage> {
                       child: CupertinoPicker(
                         scrollController: minuteController,
                         itemExtent: 40,
-                        onSelectedItemChanged: (index) =>
-                            initialMinute = index,
+                        onSelectedItemChanged: (index) => initialMinute = index,
                         children: List.generate(
                           60,
                           (i) => Center(
@@ -180,9 +181,7 @@ class _CheckInTaskFormPageState extends State<CheckInTaskFormPage> {
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(_isEditing ? '编辑打卡任务' : '新建打卡任务'),
-      ),
+      appBar: AppBar(title: Text(_isEditing ? '编辑打卡任务' : '新建打卡任务')),
       body: SingleChildScrollView(
         padding: EdgeInsets.all(AppTheme.spacing.lg),
         child: Form(
@@ -242,8 +241,7 @@ class _CheckInTaskFormPageState extends State<CheckInTaskFormPage> {
                 value: _isEnabled,
                 onChanged: (value) => setState(() => _isEnabled = value),
                 shape: RoundedRectangleBorder(
-                  borderRadius:
-                      BorderRadius.circular(AppTheme.radius.md),
+                  borderRadius: BorderRadius.circular(AppTheme.radius.md),
                   side: BorderSide(color: colorScheme.outline),
                 ),
               ),
@@ -255,8 +253,7 @@ class _CheckInTaskFormPageState extends State<CheckInTaskFormPage> {
                   style: ElevatedButton.styleFrom(
                     minimumSize: const Size.fromHeight(52),
                     shape: RoundedRectangleBorder(
-                      borderRadius:
-                          BorderRadius.circular(AppTheme.radius.md),
+                      borderRadius: BorderRadius.circular(AppTheme.radius.md),
                     ),
                   ),
                   child: _isSubmitting

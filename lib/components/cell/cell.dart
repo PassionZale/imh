@@ -5,11 +5,7 @@ class CellWidget extends StatelessWidget {
   final String label;
   final String value;
 
-  const CellWidget({
-    super.key,
-    required this.label,
-    required this.value,
-  });
+  const CellWidget({super.key, required this.label, required this.value});
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +19,9 @@ class CellWidget extends StatelessWidget {
           Expanded(
             child: Text(
               label,
-              style: textTheme.bodyLarge?.copyWith(color: colorScheme.onSurfaceVariant),
+              style: textTheme.bodyLarge?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+              ),
             ),
           ),
           Text(

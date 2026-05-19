@@ -126,8 +126,9 @@ class _FuelRecordFormPageState extends State<FuelRecordFormPage> {
     setState(() => _isRecognizing = true);
 
     try {
-      final result = await LlmService.instance
-          .extractFuelData(File(image.path));
+      final result = await LlmService.instance.extractFuelData(
+        File(image.path),
+      );
 
       if (!mounted) return;
 
@@ -149,9 +150,9 @@ class _FuelRecordFormPageState extends State<FuelRecordFormPage> {
       debugPrint('识别失败: $e');
       debugPrint(stackTrace.toString());
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('识别失败: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('识别失败: $e')));
       }
     } finally {
       if (mounted) {
@@ -241,8 +242,7 @@ class _FuelRecordFormPageState extends State<FuelRecordFormPage> {
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(
-                        borderRadius:
-                            BorderRadius.circular(AppTheme.radius.md),
+                        borderRadius: BorderRadius.circular(AppTheme.radius.md),
                       ),
                     ),
                   ),

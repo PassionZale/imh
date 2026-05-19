@@ -24,12 +24,40 @@ class CarCard extends StatelessWidget {
 
   List<({String value, String unit, String title})> get _gridItems {
     return [
-      (value: stats.formatValue(stats.latestConsumption), unit: 'L/100km', title: '最新油耗'),
-      (value: stats.formatValue(stats.averageConsumption), unit: 'L/100km', title: '平均油耗'),
-      (value: stats.dailyMileage != null ? stats.dailyMileage!.toStringAsFixed(1) : '-', unit: 'km', title: '日均里程'),
-      (value: stats.totalLiters > 0 ? stats.totalLiters.toStringAsFixed(0) : '-', unit: 'L', title: '累计加油'),
-      (value: stats.totalCost > 0 ? stats.totalCost.ceil().toString() : '-', unit: '元', title: '累计油费'),
-      (value: stats.totalMileage > 0 ? '${stats.totalMileage}' : '-', unit: 'km', title: '总里程'),
+      (
+        value: stats.formatValue(stats.latestConsumption),
+        unit: 'L/100km',
+        title: '最新油耗',
+      ),
+      (
+        value: stats.formatValue(stats.averageConsumption),
+        unit: 'L/100km',
+        title: '平均油耗',
+      ),
+      (
+        value: stats.dailyMileage != null
+            ? stats.dailyMileage!.toStringAsFixed(1)
+            : '-',
+        unit: 'km',
+        title: '日均里程',
+      ),
+      (
+        value: stats.totalLiters > 0
+            ? stats.totalLiters.toStringAsFixed(0)
+            : '-',
+        unit: 'L',
+        title: '累计加油',
+      ),
+      (
+        value: stats.totalCost > 0 ? stats.totalCost.ceil().toString() : '-',
+        unit: '元',
+        title: '累计油费',
+      ),
+      (
+        value: stats.totalMileage > 0 ? '${stats.totalMileage}' : '-',
+        unit: 'km',
+        title: '总里程',
+      ),
     ];
   }
 
@@ -79,7 +107,12 @@ class CarCard extends StatelessWidget {
     );
   }
 
-  Widget _buildGridCell(BuildContext context, String value, String unit, String title) {
+  Widget _buildGridCell(
+    BuildContext context,
+    String value,
+    String unit,
+    String title,
+  ) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
@@ -96,14 +129,21 @@ class CarCard extends StatelessWidget {
             Flexible(
               child: Text(
                 unit,
-                style: textTheme.labelSmall?.copyWith(color: colorScheme.onSurfaceVariant),
+                style: textTheme.labelSmall?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                ),
                 overflow: TextOverflow.ellipsis,
               ),
             ),
           ],
         ),
         SizedBox(height: AppTheme.spacing.xs),
-        Text(title, style: textTheme.labelSmall?.copyWith(color: colorScheme.onSurfaceVariant)),
+        Text(
+          title,
+          style: textTheme.labelSmall?.copyWith(
+            color: colorScheme.onSurfaceVariant,
+          ),
+        ),
       ],
     );
   }
@@ -122,7 +162,9 @@ class CarCard extends StatelessWidget {
               onDataChanged?.call();
             },
             style: TextButton.styleFrom(
-              padding: EdgeInsets.symmetric(vertical: AppTheme.spacing.sm + AppTheme.spacing.xs),
+              padding: EdgeInsets.symmetric(
+                vertical: AppTheme.spacing.sm + AppTheme.spacing.xs,
+              ),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(AppTheme.radius.md),
               ),
@@ -135,7 +177,9 @@ class CarCard extends StatelessWidget {
           child: ElevatedButton(
             onPressed: () async {
               final result = await Navigator.of(context).push<bool>(
-                AppPageRoute(builder: (_) => FuelRecordFormPage(carId: car.id!)),
+                AppPageRoute(
+                  builder: (_) => FuelRecordFormPage(carId: car.id!),
+                ),
               );
               if (result == true) {
                 onDataChanged?.call();
@@ -144,7 +188,9 @@ class CarCard extends StatelessWidget {
             style: ElevatedButton.styleFrom(
               backgroundColor: colorScheme.primary,
               foregroundColor: colorScheme.onPrimary,
-              padding: EdgeInsets.symmetric(vertical: AppTheme.spacing.sm + AppTheme.spacing.xs),
+              padding: EdgeInsets.symmetric(
+                vertical: AppTheme.spacing.sm + AppTheme.spacing.xs,
+              ),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(AppTheme.radius.md),
               ),

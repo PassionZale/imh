@@ -45,8 +45,7 @@ class _CheckInCardState extends State<CheckInCard>
     super.dispose();
   }
 
-  bool get _canCheckIn =>
-      widget.todayCount < widget.task.frequency && _isOpen;
+  bool get _canCheckIn => widget.todayCount < widget.task.frequency && _isOpen;
 
   bool get _isOpen {
     final opensAt = widget.task.opensAt;
@@ -58,7 +57,8 @@ class _CheckInCardState extends State<CheckInCard>
   }
 
   bool get _notYetOpen =>
-      widget.task.opensAt != null && !_isOpen &&
+      widget.task.opensAt != null &&
+      !_isOpen &&
       widget.todayCount < widget.task.frequency;
 
   String get _buttonText {
@@ -85,7 +85,9 @@ class _CheckInCardState extends State<CheckInCard>
     return GestureDetector(
       onTap: () {
         Navigator.of(context).push(
-          AppPageRoute(builder: (_) => CheckInRecordListPage(task: widget.task)),
+          AppPageRoute(
+            builder: (_) => CheckInRecordListPage(task: widget.task),
+          ),
         );
       },
       child: Container(
@@ -118,11 +120,14 @@ class _CheckInCardState extends State<CheckInCard>
                     child: ElevatedButton(
                       onPressed: _canCheckIn ? _onTap : null,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor:
-                            _canCheckIn ? colorScheme.primary : colorScheme.surfaceContainerHighest,
-                        foregroundColor:
-                            _canCheckIn ? colorScheme.onPrimary : colorScheme.onSurfaceVariant,
-                        disabledBackgroundColor: colorScheme.surfaceContainerHighest,
+                        backgroundColor: _canCheckIn
+                            ? colorScheme.primary
+                            : colorScheme.surfaceContainerHighest,
+                        foregroundColor: _canCheckIn
+                            ? colorScheme.onPrimary
+                            : colorScheme.onSurfaceVariant,
+                        disabledBackgroundColor:
+                            colorScheme.surfaceContainerHighest,
                         disabledForegroundColor: colorScheme.onSurfaceVariant,
                         padding: EdgeInsets.symmetric(
                           horizontal: AppTheme.spacing.md + AppTheme.spacing.xs,
@@ -130,7 +135,9 @@ class _CheckInCardState extends State<CheckInCard>
                         ),
                         minimumSize: const Size(0, 40),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(AppTheme.radius.md),
+                          borderRadius: BorderRadius.circular(
+                            AppTheme.radius.md,
+                          ),
                           side: BorderSide(
                             color: _canCheckIn
                                 ? colorScheme.primary
@@ -156,9 +163,19 @@ class _CheckInCardState extends State<CheckInCard>
                   children: [
                     Text('$value', style: textTheme.displayLarge),
                     SizedBox(width: AppTheme.spacing.xs),
-                    Text('天', style: textTheme.bodyLarge?.copyWith(color: colorScheme.onSurfaceVariant)),
+                    Text(
+                      '天',
+                      style: textTheme.bodyLarge?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
                     SizedBox(width: AppTheme.spacing.xs),
-                    Text('已坚持', style: textTheme.labelLarge?.copyWith(color: colorScheme.onSurfaceVariant)),
+                    Text(
+                      '已坚持',
+                      style: textTheme.labelLarge?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
                   ],
                 );
               },

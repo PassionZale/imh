@@ -51,10 +51,7 @@ class _UserEditPageState extends State<UserEditPage> {
 
     setState(() => _isSubmitting = true);
 
-    final user = User(
-      nickname: _nicknameController.text,
-      avatar: _avatarPath,
-    );
+    final user = User(nickname: _nicknameController.text, avatar: _avatarPath);
 
     await CurrentUserService.instance.save(user);
 
@@ -69,9 +66,7 @@ class _UserEditPageState extends State<UserEditPage> {
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('编辑个人信息'),
-      ),
+      appBar: AppBar(title: const Text('编辑个人信息')),
       body: SingleChildScrollView(
         padding: EdgeInsets.all(AppTheme.spacing.lg),
         child: Form(
@@ -84,8 +79,8 @@ class _UserEditPageState extends State<UserEditPage> {
                 child: CircleAvatar(
                   radius: 48,
                   backgroundColor: colorScheme.surfaceContainerHighest,
-                  backgroundImage: _avatarPath != null &&
-                          _avatarPath!.isNotEmpty
+                  backgroundImage:
+                      _avatarPath != null && _avatarPath!.isNotEmpty
                       ? FileImage(File(_avatarPath!))
                       : null,
                   child: _avatarPath == null || _avatarPath!.isEmpty
@@ -143,8 +138,7 @@ class _UserEditPageState extends State<UserEditPage> {
                   style: ElevatedButton.styleFrom(
                     minimumSize: const Size.fromHeight(52),
                     shape: RoundedRectangleBorder(
-                      borderRadius:
-                          BorderRadius.circular(AppTheme.radius.md),
+                      borderRadius: BorderRadius.circular(AppTheme.radius.md),
                     ),
                   ),
                   child: _isSubmitting

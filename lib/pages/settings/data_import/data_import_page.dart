@@ -84,9 +84,9 @@ class _DataImportPageState extends State<DataImportPage> {
     }
 
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('请粘贴 JSON 内容')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('请粘贴 JSON 内容')));
     }
     return null;
   }
@@ -94,16 +94,16 @@ class _DataImportPageState extends State<DataImportPage> {
   Future<void> _handleStartImport() async {
     // 验证选择
     if (_importType == ImportType.fuel && _selectedCar == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('请选择车辆')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('请选择车辆')));
       return;
     }
 
     if (_importType == ImportType.checkIn && _selectedTask == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('请选择打卡任务')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('请选择打卡任务')));
       return;
     }
 
@@ -215,10 +215,14 @@ class _DataImportPageState extends State<DataImportPage> {
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: errors.map((e) => Padding(
-            padding: EdgeInsets.only(bottom: AppTheme.spacing.xs),
-            child: Text('• $e', style: textTheme.labelSmall),
-          )).toList(),
+          children: errors
+              .map(
+                (e) => Padding(
+                  padding: EdgeInsets.only(bottom: AppTheme.spacing.xs),
+                  child: Text('• $e', style: textTheme.labelSmall),
+                ),
+              )
+              .toList(),
         ),
         actions: [
           TextButton(
@@ -235,18 +239,15 @@ class _DataImportPageState extends State<DataImportPage> {
     final colorScheme = Theme.of(context).colorScheme;
 
     if (_isLoading) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      );
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
-    final hasNoData = (_importType == ImportType.fuel && _cars.isEmpty) ||
+    final hasNoData =
+        (_importType == ImportType.fuel && _cars.isEmpty) ||
         (_importType == ImportType.checkIn && _tasks.isEmpty);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('数据导入'),
-      ),
+      appBar: AppBar(title: const Text('数据导入')),
       body: SingleChildScrollView(
         padding: EdgeInsets.all(AppTheme.spacing.md),
         child: Column(
@@ -267,18 +268,11 @@ class _DataImportPageState extends State<DataImportPage> {
             SizedBox(height: AppTheme.spacing.lg),
 
             // JSON 粘贴区域
-            JsonPasteArea(
-              content: _pastedJson,
-              onChanged: _handlePasteChanged,
-            ),
+            JsonPasteArea(content: _pastedJson, onChanged: _handlePasteChanged),
             SizedBox(height: AppTheme.spacing.md),
 
             // 复制模板按钮
-            Row(
-              children: [
-                CopyTemplateButton(importType: _importType),
-              ],
-            ),
+            Row(children: [CopyTemplateButton(importType: _importType)]),
             SizedBox(height: AppTheme.spacing.lg),
 
             // 警告信息
@@ -291,7 +285,10 @@ class _DataImportPageState extends State<DataImportPage> {
               ),
               child: Row(
                 children: [
-                  Icon(Icons.warning_amber_rounded, color: colorScheme.tertiary),
+                  Icon(
+                    Icons.warning_amber_rounded,
+                    color: colorScheme.tertiary,
+                  ),
                   SizedBox(width: AppTheme.spacing.sm),
                   Expanded(
                     child: Text(
@@ -369,10 +366,7 @@ class _DataImportPageState extends State<DataImportPage> {
         border: OutlineInputBorder(),
       ),
       items: _tasks.map((task) {
-        return DropdownMenuItem(
-          value: task,
-          child: Text(task.title),
-        );
+        return DropdownMenuItem(value: task, child: Text(task.title));
       }).toList(),
       onChanged: (value) {
         setState(() {

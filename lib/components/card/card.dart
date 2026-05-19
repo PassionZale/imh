@@ -7,12 +7,7 @@ class CardWidget extends StatelessWidget {
   final VoidCallback? onTap;
   final Widget child;
 
-  const CardWidget({
-    super.key,
-    this.title,
-    this.onTap,
-    required this.child,
-  });
+  const CardWidget({super.key, this.title, this.onTap, required this.child});
 
   @override
   Widget build(BuildContext context) {

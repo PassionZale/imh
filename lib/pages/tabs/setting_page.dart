@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:imh/database/models/user.dart';
 import 'package:imh/services/current_user_service.dart';
 import 'package:imh/services/theme_service.dart';
+import 'package:imh/services/version_update_service.dart';
 import 'package:imh/theme/app_theme.dart';
 import 'package:imh/theme/app_page_route.dart';
 import 'package:imh/pages/settings/user_edit_page.dart';
@@ -10,6 +11,7 @@ import 'package:imh/pages/check_in/check_in_task_list_page.dart';
 import 'package:imh/pages/car/car_list_page.dart';
 import 'package:imh/pages/settings/data_import/data_import_page.dart';
 import 'package:imh/pages/settings/env_settings_page.dart';
+import 'package:imh/pages/settings/version_update_page.dart';
 
 class SettingPage extends StatefulWidget {
   const SettingPage({super.key});
@@ -27,12 +29,16 @@ class _SettingPageState extends State<SettingPage> {
     _currentUser = CurrentUserService.instance.currentUser;
     CurrentUserService.instance.addListener(_onUserChanged);
     ThemeService.instance.addListener(_onThemeChanged);
+    VersionUpdateService.instance.addListener(_onVersionUpdateChanged);
+    // Check for updates when entering settings page
+    VersionUpdateService.instance.checkForUpdate();
   }
 
   @override
   void dispose() {
     CurrentUserService.instance.removeListener(_onUserChanged);
     ThemeService.instance.removeListener(_onThemeChanged);
+    VersionUpdateService.instance.removeListener(_onVersionUpdateChanged);
     super.dispose();
   }
 
@@ -43,6 +49,10 @@ class _SettingPageState extends State<SettingPage> {
   }
 
   void _onThemeChanged() {
+    setState(() {});
+  }
+
+  void _onVersionUpdateChanged() {
     setState(() {});
   }
 
@@ -57,33 +67,39 @@ class _SettingPageState extends State<SettingPage> {
   }
 
   void _navigateToUserEdit() {
-    Navigator.of(context).push(
-      AppPageRoute(builder: (_) => const UserEditPage()),
-    );
+    Navigator.of(
+      context,
+    ).push(AppPageRoute(builder: (_) => const UserEditPage()));
   }
 
   void _navigateToCheckInTasks() {
-    Navigator.of(context).push(
-      AppPageRoute(builder: (_) => const CheckInTaskListPage()),
-    );
+    Navigator.of(
+      context,
+    ).push(AppPageRoute(builder: (_) => const CheckInTaskListPage()));
   }
 
   void _navigateToCars() {
-    Navigator.of(context).push(
-      AppPageRoute(builder: (_) => const CarListPage()),
-    );
+    Navigator.of(
+      context,
+    ).push(AppPageRoute(builder: (_) => const CarListPage()));
   }
 
   void _navigateToDataImport() {
-    Navigator.of(context).push(
-      AppPageRoute(builder: (_) => const DataImportPage()),
-    );
+    Navigator.of(
+      context,
+    ).push(AppPageRoute(builder: (_) => const DataImportPage()));
   }
 
   void _navigateToEnvSettings() {
-    Navigator.of(context).push(
-      AppPageRoute(builder: (_) => const EnvSettingsPage()),
-    );
+    Navigator.of(
+      context,
+    ).push(AppPageRoute(builder: (_) => const EnvSettingsPage()));
+  }
+
+  void _navigateToVersionUpdate() {
+    Navigator.of(
+      context,
+    ).push(AppPageRoute(builder: (_) => const VersionUpdatePage()));
   }
 
   String _themeModeLabel(ThemeMode mode) {
@@ -112,13 +128,11 @@ class _SettingPageState extends State<SettingPage> {
                   mode == ThemeMode.system
                       ? Icons.brightness_auto
                       : mode == ThemeMode.light
-                          ? Icons.light_mode
-                          : Icons.dark_mode,
+                      ? Icons.light_mode
+                      : Icons.dark_mode,
                 ),
                 title: Text(_themeModeLabel(mode)),
-                trailing: selected
-                    ? const Icon(Icons.check, size: 20)
-                    : null,
+                trailing: selected ? const Icon(Icons.check, size: 20) : null,
                 onTap: () {
                   themeService.setMode(mode);
                   Navigator.of(context).pop();
@@ -137,9 +151,7 @@ class _SettingPageState extends State<SettingPage> {
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('设置'),
-      ),
+      appBar: AppBar(title: const Text('设置')),
       body: _currentUser == null
           ? const Center(child: Text('暂无用户信息'))
           : SingleChildScrollView(
@@ -152,8 +164,7 @@ class _SettingPageState extends State<SettingPage> {
                       children: [
                         CircleAvatar(
                           radius: 40,
-                          backgroundColor:
-                              colorScheme.surfaceContainerHighest,
+                          backgroundColor: colorScheme.surfaceContainerHighest,
                           backgroundImage: _getAvatarImage(),
                           child: _getAvatarImage() == null
                               ? Icon(
@@ -175,13 +186,14 @@ class _SettingPageState extends State<SettingPage> {
                   ),
                   SizedBox(height: AppTheme.spacing.xl),
                   Padding(
-                    padding: EdgeInsets.symmetric(horizontal: AppTheme.spacing.md),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: AppTheme.spacing.md,
+                    ),
                     child: Column(
                       children: [
                         ListTile(
                           contentPadding: EdgeInsets.zero,
-                          leading:
-                              const Icon(Icons.checklist_rtl_outlined),
+                          leading: const Icon(Icons.checklist_rtl_outlined),
                           title: const Text('打卡任务'),
                           trailing: const Icon(Icons.chevron_right),
                           onTap: _navigateToCheckInTasks,
@@ -189,8 +201,7 @@ class _SettingPageState extends State<SettingPage> {
                         const Divider(height: 1),
                         ListTile(
                           contentPadding: EdgeInsets.zero,
-                          leading:
-                              const Icon(Icons.directions_car_outlined),
+                          leading: const Icon(Icons.directions_car_outlined),
                           title: const Text('我的车辆'),
                           trailing: const Icon(Icons.chevron_right),
                           onTap: _navigateToCars,
@@ -198,8 +209,7 @@ class _SettingPageState extends State<SettingPage> {
                         const Divider(height: 1),
                         ListTile(
                           contentPadding: EdgeInsets.zero,
-                          leading:
-                              const Icon(Icons.file_upload_outlined),
+                          leading: const Icon(Icons.file_upload_outlined),
                           title: const Text('数据导入'),
                           trailing: const Icon(Icons.chevron_right),
                           onTap: _navigateToDataImport,
@@ -222,7 +232,8 @@ class _SettingPageState extends State<SettingPage> {
                             children: [
                               Text(
                                 _themeModeLabel(
-                                    ThemeService.instance.themeMode),
+                                  ThemeService.instance.themeMode,
+                                ),
                                 style: textTheme.labelLarge?.copyWith(
                                   color: colorScheme.onSurfaceVariant,
                                 ),
@@ -232,6 +243,38 @@ class _SettingPageState extends State<SettingPage> {
                             ],
                           ),
                           onTap: _showThemePicker,
+                        ),
+                        const Divider(height: 1),
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: const Icon(Icons.system_update_outlined),
+                          title: const Text('版本'),
+                          trailing: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                'v${VersionUpdateService.instance.currentVersion ?? '未知'}',
+                                style: textTheme.labelLarge?.copyWith(
+                                  color: colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                              if (VersionUpdateService.instance.hasUpdate)
+                                Container(
+                                  margin: EdgeInsets.only(
+                                    left: AppTheme.spacing.xs,
+                                  ),
+                                  width: 8,
+                                  height: 8,
+                                  decoration: BoxDecoration(
+                                    color: colorScheme.error,
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                              SizedBox(width: AppTheme.spacing.xs),
+                              const Icon(Icons.chevron_right),
+                            ],
+                          ),
+                          onTap: _navigateToVersionUpdate,
                         ),
                       ],
                     ),

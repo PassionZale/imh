@@ -40,8 +40,9 @@ class CarFuelStats {
     // 累计油费 = Σ每次油费
     final totalCost = records.fold<double>(0, (sum, r) => sum + r.totalCost);
     // 总里程 = max(所有记录的里程) = 最近一次里程表读数
-    final totalMileage =
-        records.map((r) => r.mileage).reduce((a, b) => a > b ? a : b);
+    final totalMileage = records
+        .map((r) => r.mileage)
+        .reduce((a, b) => a > b ? a : b);
 
     if (totalCount < 2) {
       return CarFuelStats(
@@ -62,8 +63,9 @@ class CarFuelStats {
     final latest = sorted[sorted.length - 1];
     final previous = sorted[sorted.length - 2];
     final distanceDiff = latest.mileage - previous.mileage;
-    final latestConsumption =
-        distanceDiff > 0 ? (latest.liters / distanceDiff) * 100 : null;
+    final latestConsumption = distanceDiff > 0
+        ? (latest.liters / distanceDiff) * 100
+        : null;
 
     // 【平均油耗】总体平均油耗，排除第一次加油（因初始里程可能不为0）
     // 公式：((累计加油 - 第一次加油量) / 累计里程) × 100
@@ -72,8 +74,9 @@ class CarFuelStats {
     final lastMileage = sorted.last.mileage;
     final totalDistance = lastMileage - firstMileage;
     final consumableLiters = totalLiters - sorted.first.liters;
-    final averageConsumption =
-        totalDistance > 0 ? (consumableLiters / totalDistance) * 100 : null;
+    final averageConsumption = totalDistance > 0
+        ? (consumableLiters / totalDistance) * 100
+        : null;
 
     // 【日均里程】平均每天行驶里程
     // 公式：累计里程 / 天数差

@@ -16,9 +16,7 @@ class CurrentUserService extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     final json = prefs.getString(_key);
     if (json != null) {
-      _currentUser = User.fromJson(
-        Map<String, dynamic>.from(jsonDecode(json)),
-      );
+      _currentUser = User.fromJson(Map<String, dynamic>.from(jsonDecode(json)));
     }
   }
 

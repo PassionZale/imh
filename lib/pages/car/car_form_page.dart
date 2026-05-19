@@ -32,8 +32,7 @@ class _CarFormPageState extends State<CarFormPage> {
       _modelController.text = widget.car!.model;
       _plateNumberController.text = widget.car!.plateNumber;
       _colorController.text = widget.car!.color ?? '';
-      _yearController.text =
-          widget.car!.year?.toString() ?? '';
+      _yearController.text = widget.car!.year?.toString() ?? '';
     }
   }
 
@@ -84,9 +83,7 @@ class _CarFormPageState extends State<CarFormPage> {
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(_isEditing ? '编辑车辆' : '新增车辆'),
-      ),
+      appBar: AppBar(title: Text(_isEditing ? '编辑车辆' : '新增车辆')),
       body: SingleChildScrollView(
         padding: EdgeInsets.all(AppTheme.spacing.lg),
         child: Form(
@@ -164,8 +161,7 @@ class _CarFormPageState extends State<CarFormPage> {
                   style: ElevatedButton.styleFrom(
                     minimumSize: const Size.fromHeight(52),
                     shape: RoundedRectangleBorder(
-                      borderRadius:
-                          BorderRadius.circular(AppTheme.radius.md),
+                      borderRadius: BorderRadius.circular(AppTheme.radius.md),
                     ),
                   ),
                   child: _isSubmitting

@@ -20,12 +20,7 @@ class CheckInRecord {
   }) : createdAt = createdAt ?? DateTime.now().millisecondsSinceEpoch;
 
   Map<String, Object?> toMap() {
-    return {
-      'id': id,
-      'task_id': taskId,
-      'date': date,
-      'created_at': createdAt,
-    };
+    return {'id': id, 'task_id': taskId, 'date': date, 'created_at': createdAt};
   }
 
   factory CheckInRecord.fromMap(Map<String, Object?> map) {
@@ -37,12 +32,7 @@ class CheckInRecord {
     );
   }
 
-  CheckInRecord copyWith({
-    int? id,
-    int? taskId,
-    String? date,
-    int? createdAt,
-  }) {
+  CheckInRecord copyWith({int? id, int? taskId, String? date, int? createdAt}) {
     return CheckInRecord(
       id: id ?? this.id,
       taskId: taskId ?? this.taskId,

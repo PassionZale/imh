@@ -41,10 +41,7 @@ class _CreateUserPageState extends State<CreateUserPage> {
 
     setState(() => _isSubmitting = true);
 
-    final user = User(
-      nickname: _nicknameController.text,
-      avatar: _avatarPath,
-    );
+    final user = User(nickname: _nicknameController.text, avatar: _avatarPath);
 
     await CurrentUserService.instance.save(user);
   }
@@ -91,8 +88,8 @@ class _CreateUserPageState extends State<CreateUserPage> {
                       child: CircleAvatar(
                         radius: 48,
                         backgroundColor: colorScheme.surfaceContainerHighest,
-                        backgroundImage: _avatarPath != null &&
-                                _avatarPath!.isNotEmpty
+                        backgroundImage:
+                            _avatarPath != null && _avatarPath!.isNotEmpty
                             ? FileImage(File(_avatarPath!))
                             : null,
                         child: _avatarPath == null || _avatarPath!.isEmpty
@@ -135,7 +132,9 @@ class _CreateUserPageState extends State<CreateUserPage> {
                         hintText: '请输入昵称',
                         prefixIcon: const Icon(Icons.badge_outlined),
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(AppTheme.radius.lg),
+                          borderRadius: BorderRadius.circular(
+                            AppTheme.radius.lg,
+                          ),
                         ),
                       ),
                       validator: (value) {
@@ -153,7 +152,9 @@ class _CreateUserPageState extends State<CreateUserPage> {
                         foregroundColor: colorScheme.onPrimary,
                         minimumSize: const Size.fromHeight(52),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(AppTheme.radius.md),
+                          borderRadius: BorderRadius.circular(
+                            AppTheme.radius.md,
+                          ),
                         ),
                       ),
                       child: _isSubmitting

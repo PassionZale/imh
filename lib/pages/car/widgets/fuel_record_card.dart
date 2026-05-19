@@ -34,7 +34,11 @@ class FuelRecordCard extends StatelessWidget {
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [_buildHeaderRow(context), _buildDataGrid(context), _buildFooterRow(context)],
+          children: [
+            _buildHeaderRow(context),
+            _buildDataGrid(context),
+            _buildFooterRow(context),
+          ],
         ),
       ),
     );
@@ -49,7 +53,9 @@ class FuelRecordCard extends StatelessWidget {
         padding: EdgeInsets.all(AppTheme.spacing.md),
         child: Text(
           '加满两次即可计算最新油耗',
-          style: textTheme.labelLarge?.copyWith(color: colorScheme.onSurfaceVariant),
+          style: textTheme.labelLarge?.copyWith(
+            color: colorScheme.onSurfaceVariant,
+          ),
         ),
       );
     }
@@ -87,7 +93,9 @@ class FuelRecordCard extends StatelessWidget {
         SizedBox(width: AppTheme.spacing.xs),
         Text(
           unit,
-          style: textTheme.labelSmall?.copyWith(color: colorScheme.onSurfaceVariant),
+          style: textTheme.labelSmall?.copyWith(
+            color: colorScheme.onSurfaceVariant,
+          ),
         ),
       ],
     );
@@ -100,7 +108,14 @@ class FuelRecordCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Expanded(child: _buildDataItem(context, record.mileage.toString(), 'km', '车辆总里程')),
+              Expanded(
+                child: _buildDataItem(
+                  context,
+                  record.mileage.toString(),
+                  'km',
+                  '车辆总里程',
+                ),
+              ),
               Expanded(
                 child: _buildDataItem(
                   context,
@@ -137,7 +152,12 @@ class FuelRecordCard extends StatelessWidget {
     );
   }
 
-  Widget _buildDataItem(BuildContext context, String number, String unit, String label) {
+  Widget _buildDataItem(
+    BuildContext context,
+    String number,
+    String unit,
+    String label,
+  ) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
@@ -158,14 +178,18 @@ class FuelRecordCard extends StatelessWidget {
             SizedBox(width: AppTheme.spacing.xs),
             Text(
               unit,
-              style: textTheme.labelSmall?.copyWith(color: colorScheme.onSurfaceVariant),
+              style: textTheme.labelSmall?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+              ),
             ),
           ],
         ),
         const SizedBox(height: 2),
         Text(
           label,
-          style: textTheme.labelSmall?.copyWith(color: colorScheme.onSurfaceVariant),
+          style: textTheme.labelSmall?.copyWith(
+            color: colorScheme.onSurfaceVariant,
+          ),
         ),
       ],
     );

@@ -7,10 +7,7 @@ class CheckInImportResult {
   final List<CheckInRecord> records;
   final List<String> errors;
 
-  CheckInImportResult({
-    required this.records,
-    this.errors = const [],
-  });
+  CheckInImportResult({required this.records, this.errors = const []});
 
   bool get isValid => errors.isEmpty;
 }
@@ -38,10 +35,7 @@ class CheckInImportParser {
 
       final recordsList = jsonData['records'] as List;
       if (recordsList.isEmpty) {
-        return CheckInImportResult(
-          records: [],
-          errors: ['记录列表不能为空'],
-        );
+        return CheckInImportResult(records: [], errors: ['记录列表不能为空']);
       }
 
       // 解析每条记录并验证日期唯一性
@@ -77,10 +71,7 @@ class CheckInImportParser {
         }
         dates.add(date);
 
-        records.add(CheckInRecord(
-          taskId: taskId,
-          date: date,
-        ));
+        records.add(CheckInRecord(taskId: taskId, date: date));
       }
 
       // 如果有错误，返回
@@ -95,10 +86,7 @@ class CheckInImportParser {
         errors: ['JSON 格式错误: ${e.message}'],
       );
     } catch (e) {
-      return CheckInImportResult(
-        records: [],
-        errors: ['解析失败: $e'],
-      );
+      return CheckInImportResult(records: [], errors: ['解析失败: $e']);
     }
   }
 }
