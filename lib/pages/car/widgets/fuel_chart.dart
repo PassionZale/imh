@@ -10,6 +10,7 @@ enum FuelChartTab { consumption, cost }
 
 class FuelChart extends StatefulWidget {
   final int carId;
+  final int refreshVersion;
   final Future<List<CarFuelRecord>> Function(int carId, int months)
       getRecentRecords;
   final Future<List<({String month, double totalCost})>> Function(
@@ -18,6 +19,7 @@ class FuelChart extends StatefulWidget {
   const FuelChart({
     super.key,
     required this.carId,
+    required this.refreshVersion,
     required this.getRecentRecords,
     required this.getMonthlyCost,
   });
@@ -42,6 +44,25 @@ class _FuelChartState extends State<FuelChart> {
   void initState() {
     super.initState();
     _loadConsumption();
+  }
+
+  @override
+  void didUpdateWidget(FuelChart old) {
+    super.didUpdateWidget(old);
+    if (widget.refreshVersion != old.refreshVersion) {
+      _refresh();
+    }
+  }
+
+  void _refresh() {
+    _consumptionData = null;
+    _costData = null;
+    _touchedBarIndex = null;
+    if (_currentTab == FuelChartTab.consumption) {
+      _loadConsumption();
+    } else {
+      _loadCost();
+    }
   }
 
   Future<void> _loadConsumption() async {
