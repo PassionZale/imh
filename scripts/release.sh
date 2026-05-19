@@ -48,7 +48,7 @@ fi
 
 # 检查 CHANGELOG.md 是否已更新
 echo "Checking CHANGELOG.md..."
-CURRENT_VERSION=$(cider describe)
+CURRENT_VERSION=$(grep "^version:" pubspec.yaml | awk '{print $2}')
 VERSION_WITHOUT_BUILD="${CURRENT_VERSION%%+*}"
 
 # 检查 Unreleased 部分是否存在或当前版本条目是否存在
@@ -63,9 +63,35 @@ if ! grep -q "## \[Unreleased\]" CHANGELOG.md && ! grep -q "## \[$VERSION_WITHOU
 fi
 
 echo "Bumping $BUMP_TYPE version..."
-cider bump "$BUMP_TYPE"        # 执行版本升级，会自动修改 pubspec.yaml
-NEW_VERSION=$(cider describe)  # 读取升级后的版本号
-VERSION_TAG="v${NEW_VERSION%%+*}"  # 去掉 +后面的构建号
+# 手动升级版本号
+CURRENT_VERSION=$(grep "^version:" pubspec.yaml | awk '{print $2}')
+IFS='.' read -r MAJOR MINOR PATCH <<< "${CURRENT_VERSION%%+*}"
+BUILD="${CURRENT_VERSION#*+}"
+
+case "$BUMP_TYPE" in
+  major)
+    MAJOR=$((MAJOR + 1))
+    MINOR=0
+    PATCH=0
+    ;;
+  minor)
+    MINOR=$((MINOR + 1))
+    PATCH=0
+    ;;
+  patch)
+    PATCH=$((PATCH + 1))
+    ;;
+esac
+
+NEW_VERSION="${MAJOR}.${MINOR}.${PATCH}"
+if [ -n "$BUILD" ]; then
+  BUILD=$((BUILD + 1))
+  NEW_VERSION="${NEW_VERSION}+${BUILD}"
+fi
+
+# 更新 pubspec.yaml
+sed -i '' "s/^version: .*/version: $NEW_VERSION/" pubspec.yaml
+VERSION_TAG="v${NEW_VERSION%%+*}"
 
 echo "Version: $VERSION_TAG"
 echo ""
