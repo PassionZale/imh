@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.2.0] - 2025-05-19
+
 ### Added
 - 版本自动更新功能：设置页检测更新，App 内下载安装新版本
 - GitHub Actions 自动化发布流程，tag 推送时自动构建 APK 并创建 Release
@@ -106,7 +108,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Material Design 主题系统
 - 通用 UI 组件库（卡片、空状态、图片预览）
 
-[Unreleased]: https://github.com/PassionZale/imh/compare/v2.1.0...HEAD
+[Unreleased]: https://github.com/PassionZale/imh/compare/v2.2.0...HEAD
+[2.2.0]: https://github.com/PassionZale/imh/releases/tag/v2.2.0
 [2.1.0]: https://github.com/PassionZale/imh/releases/tag/v2.1.0
 [2.0.0]: https://github.com/PassionZale/imh/compare/v1.2.0...v2.0.0
 [1.2.0]: https://github.com/PassionZale/imh/compare/v1.1.3...v1.2.0
