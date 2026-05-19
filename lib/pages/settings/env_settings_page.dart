@@ -104,8 +104,7 @@ class _EnvSettingsPageState extends State<EnvSettingsPage> {
                   style: ElevatedButton.styleFrom(
                     minimumSize: const Size.fromHeight(52),
                     shape: RoundedRectangleBorder(
-                      borderRadius:
-                          BorderRadius.circular(AppTheme.radius.md),
+                      borderRadius: BorderRadius.circular(AppTheme.radius.md),
                     ),
                   ),
                   child: _isSaving
@@ -117,9 +116,12 @@ class _EnvSettingsPageState extends State<EnvSettingsPage> {
                             color: colorScheme.onPrimary,
                           ),
                         )
-                      : Text('保存', style: textTheme.titleLarge?.copyWith(
-                          color: colorScheme.onPrimary,
-                        )),
+                      : Text(
+                          '保存',
+                          style: textTheme.titleLarge?.copyWith(
+                            color: colorScheme.onPrimary,
+                          ),
+                        ),
                 ),
               ),
             ],

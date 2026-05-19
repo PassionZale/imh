@@ -6,16 +6,10 @@ class User {
   /// 用户头像 URL
   final String? avatar;
 
-  User({
-    required this.nickname,
-    this.avatar,
-  });
+  User({required this.nickname, this.avatar});
 
   Map<String, dynamic> toJson() {
-    return {
-      'nickname': nickname,
-      'avatar': avatar,
-    };
+    return {'nickname': nickname, 'avatar': avatar};
   }
 
   factory User.fromJson(Map<String, dynamic> json) {
@@ -25,10 +19,7 @@ class User {
     );
   }
 
-  User copyWith({
-    String? nickname,
-    String? avatar,
-  }) {
+  User copyWith({String? nickname, String? avatar}) {
     return User(
       nickname: nickname ?? this.nickname,
       avatar: avatar ?? this.avatar,

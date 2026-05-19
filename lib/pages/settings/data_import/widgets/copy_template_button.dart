@@ -6,10 +6,7 @@ import 'package:imh/pages/settings/data_import/widgets/import_type_selector.dart
 class CopyTemplateButton extends StatelessWidget {
   final ImportType importType;
 
-  const CopyTemplateButton({
-    super.key,
-    required this.importType,
-  });
+  const CopyTemplateButton({super.key, required this.importType});
 
   String _getTemplate() {
     if (importType == ImportType.fuel) {

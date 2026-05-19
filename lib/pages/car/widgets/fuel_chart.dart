@@ -12,9 +12,12 @@ class FuelChart extends StatefulWidget {
   final int carId;
   final int refreshVersion;
   final Future<List<CarFuelRecord>> Function(int carId, int months)
-      getRecentRecords;
+  getRecentRecords;
   final Future<List<({String month, double totalCost})>> Function(
-      int carId, int months) getMonthlyCost;
+    int carId,
+    int months,
+  )
+  getMonthlyCost;
 
   const FuelChart({
     super.key,
@@ -36,8 +39,7 @@ class _FuelChartState extends State<FuelChart> {
   int? _touchedBarIndex;
 
   bool get _isLoading =>
-      (_currentTab == FuelChartTab.consumption &&
-          _consumptionData == null) ||
+      (_currentTab == FuelChartTab.consumption && _consumptionData == null) ||
       (_currentTab == FuelChartTab.cost && _costData == null);
 
   @override
@@ -66,8 +68,7 @@ class _FuelChartState extends State<FuelChart> {
   }
 
   Future<void> _loadConsumption() async {
-    final data =
-        await widget.getRecentRecords(widget.carId, maxChartMonths);
+    final data = await widget.getRecentRecords(widget.carId, maxChartMonths);
     if (mounted) {
       setState(() => _consumptionData = data);
     }
@@ -120,7 +121,10 @@ class _FuelChartState extends State<FuelChart> {
     return GestureDetector(
       onTap: () => _onTabChanged(tab),
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: AppTheme.spacing.md, vertical: 6),
+        padding: EdgeInsets.symmetric(
+          horizontal: AppTheme.spacing.md,
+          vertical: 6,
+        ),
         decoration: BoxDecoration(
           color: selected ? colorScheme.primary : Colors.transparent,
           borderRadius: BorderRadius.circular(AppTheme.radius.lg),
@@ -131,7 +135,9 @@ class _FuelChartState extends State<FuelChart> {
         child: Text(
           label,
           style: textTheme.labelLarge?.copyWith(
-            color: selected ? colorScheme.onPrimary : colorScheme.onSurfaceVariant,
+            color: selected
+                ? colorScheme.onPrimary
+                : colorScheme.onSurfaceVariant,
           ),
         ),
       ),
@@ -185,7 +191,8 @@ class _FuelChartState extends State<FuelChart> {
     if (spots.isEmpty) return const SizedBox.shrink();
 
     final yValues = spots.map((s) => s.y).toList();
-    final minY = (yValues.reduce((a, b) => a < b ? a : b) * 0.8).floorToDouble();
+    final minY = (yValues.reduce((a, b) => a < b ? a : b) * 0.8)
+        .floorToDouble();
     final maxY = (yValues.reduce((a, b) => a > b ? a : b) * 1.2).ceilToDouble();
 
     return SizedBox(
@@ -216,7 +223,9 @@ class _FuelChartState extends State<FuelChart> {
                 reservedSize: 36,
                 getTitlesWidget: (value, meta) => Text(
                   value.toStringAsFixed(value == value.roundToDouble() ? 0 : 1),
-                  style: textTheme.labelSmall?.copyWith(color: colorScheme.onSurfaceVariant),
+                  style: textTheme.labelSmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ),
             ),
@@ -232,7 +241,9 @@ class _FuelChartState extends State<FuelChart> {
                     padding: const EdgeInsets.only(top: 4),
                     child: Text(
                       label,
-                      style: textTheme.labelSmall?.copyWith(color: colorScheme.onSurfaceVariant),
+                      style: textTheme.labelSmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   );
                 },
@@ -250,11 +261,11 @@ class _FuelChartState extends State<FuelChart> {
                 show: true,
                 getDotPainter: (spot, percent, barData, index) =>
                     FlDotCirclePainter(
-                  radius: 3,
-                  color: colorScheme.primary,
-                  strokeWidth: 1.5,
-                  strokeColor: colorScheme.onPrimary,
-                ),
+                      radius: 3,
+                      color: colorScheme.primary,
+                      strokeWidth: 1.5,
+                      strokeColor: colorScheme.onPrimary,
+                    ),
               ),
               belowBarData: BarAreaData(
                 show: true,
@@ -310,10 +321,8 @@ class _FuelChartState extends State<FuelChart> {
 
     if (barGroups.isEmpty) return const SizedBox.shrink();
 
-    final maxY = data
-            .map((d) => d.totalCost)
-            .reduce((a, b) => a > b ? a : b) *
-        1.2;
+    final maxY =
+        data.map((d) => d.totalCost).reduce((a, b) => a > b ? a : b) * 1.2;
 
     return SizedBox(
       height: 180,
@@ -341,8 +350,12 @@ class _FuelChartState extends State<FuelChart> {
                 showTitles: true,
                 reservedSize: 40,
                 getTitlesWidget: (value, meta) => Text(
-                  value >= 1000 ? '${(value / 1000).toStringAsFixed(1)}k' : value.round().toString(),
-                  style: textTheme.labelSmall?.copyWith(color: colorScheme.onSurfaceVariant),
+                  value >= 1000
+                      ? '${(value / 1000).toStringAsFixed(1)}k'
+                      : value.round().toString(),
+                  style: textTheme.labelSmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ),
             ),
@@ -359,7 +372,9 @@ class _FuelChartState extends State<FuelChart> {
                     padding: const EdgeInsets.only(top: 4),
                     child: Text(
                       '$month月',
-                      style: textTheme.labelSmall?.copyWith(color: colorScheme.onSurfaceVariant),
+                      style: textTheme.labelSmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   );
                 },

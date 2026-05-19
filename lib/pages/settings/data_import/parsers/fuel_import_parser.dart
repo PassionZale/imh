@@ -7,10 +7,7 @@ class FuelImportResult {
   final List<CarFuelRecord> records;
   final List<String> errors;
 
-  FuelImportResult({
-    required this.records,
-    this.errors = const [],
-  });
+  FuelImportResult({required this.records, this.errors = const []});
 
   bool get isValid => errors.isEmpty;
 }
@@ -38,10 +35,7 @@ class FuelImportParser {
 
       final recordsList = jsonData['records'] as List;
       if (recordsList.isEmpty) {
-        return FuelImportResult(
-          records: [],
-          errors: ['记录列表不能为空'],
-        );
+        return FuelImportResult(records: [], errors: ['记录列表不能为空']);
       }
 
       // 解析每条记录
@@ -59,13 +53,15 @@ class FuelImportParser {
           continue;
         }
 
-        rawRecords.add(_RawFuelRecord(
-          date: item['date'] as String,
-          liters: (item['liters'] as num).toDouble(),
-          unitPrice: (item['unitPrice'] as num).toDouble(),
-          totalCost: (item['totalCost'] as num).toDouble(),
-          mileage: item['mileage'] as int,
-        ));
+        rawRecords.add(
+          _RawFuelRecord(
+            date: item['date'] as String,
+            liters: (item['liters'] as num).toDouble(),
+            unitPrice: (item['unitPrice'] as num).toDouble(),
+            totalCost: (item['totalCost'] as num).toDouble(),
+            mileage: item['mileage'] as int,
+          ),
+        );
       }
 
       // 如果有错误，返回
@@ -87,15 +83,9 @@ class FuelImportParser {
 
       return FuelImportResult(records: records);
     } on FormatException catch (e) {
-      return FuelImportResult(
-        records: [],
-        errors: ['JSON 格式错误: ${e.message}'],
-      );
+      return FuelImportResult(records: [], errors: ['JSON 格式错误: ${e.message}']);
     } catch (e) {
-      return FuelImportResult(
-        records: [],
-        errors: ['解析失败: $e'],
-      );
+      return FuelImportResult(records: [], errors: ['解析失败: $e']);
     }
   }
 
@@ -107,7 +97,13 @@ class FuelImportParser {
     final errors = <String>[];
 
     // 验证必需字段
-    final requiredFields = ['date', 'liters', 'unitPrice', 'totalCost', 'mileage'];
+    final requiredFields = [
+      'date',
+      'liters',
+      'unitPrice',
+      'totalCost',
+      'mileage',
+    ];
     for (final field in requiredFields) {
       if (!item.containsKey(field)) {
         errors.add('第 $index 条记录缺少字段: $field');
@@ -187,17 +183,19 @@ class FuelImportParser {
         }
       }
 
-      records.add(CarFuelRecord(
-        carId: carId,
-        liters: raw.liters,
-        unitPrice: raw.unitPrice,
-        totalCost: raw.totalCost,
-        mileage: raw.mileage,
-        mileageDelta: mileageDelta,
-        consumption: consumption,
-        costPerKm: costPerKm,
-        date: raw.date,
-      ));
+      records.add(
+        CarFuelRecord(
+          carId: carId,
+          liters: raw.liters,
+          unitPrice: raw.unitPrice,
+          totalCost: raw.totalCost,
+          mileage: raw.mileage,
+          mileageDelta: mileageDelta,
+          consumption: consumption,
+          costPerKm: costPerKm,
+          date: raw.date,
+        ),
+      );
     }
 
     return records;

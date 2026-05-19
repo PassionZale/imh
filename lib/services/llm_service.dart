@@ -87,9 +87,7 @@ class LlmService extends ChangeNotifier {
               {'type': 'text', 'text': _prompt},
               {
                 'type': 'image_url',
-                'image_url': {
-                  'url': 'data:image/jpeg;base64,$base64Image',
-                },
+                'image_url': {'url': 'data:image/jpeg;base64,$base64Image'},
               },
             ],
           },
@@ -98,8 +96,7 @@ class LlmService extends ChangeNotifier {
 
       request.add(utf8.encode(body));
       final response = await request.close();
-      final responseBody =
-          await response.transform(utf8.decoder).join();
+      final responseBody = await response.transform(utf8.decoder).join();
 
       debugPrint('API 响应: ${response.statusCode}');
       debugPrint('响应体: $responseBody');
@@ -109,8 +106,7 @@ class LlmService extends ChangeNotifier {
       }
 
       final json = jsonDecode(responseBody) as Map<String, dynamic>;
-      final content =
-          json['choices'][0]['message']['content'] as String;
+      final content = json['choices'][0]['message']['content'] as String;
 
       // Extract JSON from content (may be wrapped in markdown code block)
       final jsonStr = _extractJson(content);

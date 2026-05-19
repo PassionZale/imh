@@ -29,10 +29,7 @@ class ImportTypeSelector extends StatelessWidget {
         border: OutlineInputBorder(),
       ),
       items: ImportType.values.map((type) {
-        return DropdownMenuItem(
-          value: type,
-          child: Text(type.label),
-        );
+        return DropdownMenuItem(value: type, child: Text(type.label));
       }).toList(),
       onChanged: (value) {
         if (value != null) {

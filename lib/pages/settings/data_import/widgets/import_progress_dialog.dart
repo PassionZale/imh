@@ -1,11 +1,7 @@
 import 'package:flutter/material.dart';
 
 /// 导入状态
-enum ImportStatus {
-  importing,
-  success,
-  error,
-}
+enum ImportStatus { importing, success, error }
 
 /// 导入进度/结果对话框
 class ImportProgressDialog extends StatefulWidget {
@@ -23,47 +19,34 @@ class ImportProgressDialog extends StatefulWidget {
   });
 
   /// 显示导入中对话框
-  static Future<void> showImporting({
-    required BuildContext context,
-  }) {
+  static Future<void> showImporting({required BuildContext context}) {
     return showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (context) => const ImportProgressDialog(
-        status: ImportStatus.importing,
-      ),
+      builder: (context) =>
+          const ImportProgressDialog(status: ImportStatus.importing),
     );
   }
 
   /// 更新为成功状态
-  static void showSuccess(
-    BuildContext context, {
-    required int count,
-  }) {
+  static void showSuccess(BuildContext context, {required int count}) {
     Navigator.of(context).pop();
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (context) => ImportProgressDialog(
-        status: ImportStatus.success,
-        total: count,
-      ),
+      builder: (context) =>
+          ImportProgressDialog(status: ImportStatus.success, total: count),
     );
   }
 
   /// 更新为失败状态
-  static void showError(
-    BuildContext context, {
-    required String error,
-  }) {
+  static void showError(BuildContext context, {required String error}) {
     Navigator.of(context).pop();
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (context) => ImportProgressDialog(
-        status: ImportStatus.error,
-        errorMessage: error,
-      ),
+      builder: (context) =>
+          ImportProgressDialog(status: ImportStatus.error, errorMessage: error),
     );
   }
 

@@ -36,7 +36,12 @@ class _CheckInRecordListPageState extends State<CheckInRecordListPage> {
 
     final results = await Future.wait([
       _recordRepo.getDateCountMap(taskId),
-      _recordRepo.getMonthlyStats(taskId, DateTime.now().year, DateTime.now().month, frequency),
+      _recordRepo.getMonthlyStats(
+        taskId,
+        DateTime.now().year,
+        DateTime.now().month,
+        frequency,
+      ),
       _recordRepo.getStreakDays(taskId, frequency),
     ]);
 
@@ -44,11 +49,15 @@ class _CheckInRecordListPageState extends State<CheckInRecordListPage> {
     final monthlyDays = results[1] as int;
     final streakDays = results[2] as int;
 
-    final totalDays = dateCountMap.entries.where((e) => e.value >= frequency).length;
+    final totalDays = dateCountMap.entries
+        .where((e) => e.value >= frequency)
+        .length;
 
     final months = <DateTime>[];
     if (dateCountMap.isNotEmpty) {
-      final earliestDate = dateCountMap.keys.reduce((a, b) => a.compareTo(b) < 0 ? a : b);
+      final earliestDate = dateCountMap.keys.reduce(
+        (a, b) => a.compareTo(b) < 0 ? a : b,
+      );
       final start = DateTime(
         int.parse(earliestDate.substring(0, 4)),
         int.parse(earliestDate.substring(5, 7)),
@@ -77,36 +86,34 @@ class _CheckInRecordListPageState extends State<CheckInRecordListPage> {
     final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('打卡记录'),
-      ),
+      appBar: AppBar(title: const Text('打卡记录')),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : SafeArea(
-            top: false,
-            child: Column(
-              children: [
-                _buildTaskInfo(colorScheme),
-                SizedBox(height: AppTheme.spacing.md),
-                _buildStatsCard(colorScheme),
-                SizedBox(height: AppTheme.spacing.md),
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: AppTheme.spacing.md),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      '打卡日历',
-                      style: Theme.of(context).textTheme.titleLarge,
+              top: false,
+              child: Column(
+                children: [
+                  _buildTaskInfo(colorScheme),
+                  SizedBox(height: AppTheme.spacing.md),
+                  _buildStatsCard(colorScheme),
+                  SizedBox(height: AppTheme.spacing.md),
+                  Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: AppTheme.spacing.md,
+                    ),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        '打卡日历',
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
                     ),
                   ),
-                ),
-                SizedBox(height: AppTheme.spacing.sm + AppTheme.spacing.xs),
-                Expanded(
-                  child: _buildCalendarList(),
-                ),
-              ],
+                  SizedBox(height: AppTheme.spacing.sm + AppTheme.spacing.xs),
+                  Expanded(child: _buildCalendarList()),
+                ],
+              ),
             ),
-          ),
     );
   }
 
@@ -114,7 +121,12 @@ class _CheckInRecordListPageState extends State<CheckInRecordListPage> {
     final textTheme = Theme.of(context).textTheme;
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(AppTheme.spacing.md, AppTheme.spacing.md, AppTheme.spacing.md, 0),
+      padding: EdgeInsets.fromLTRB(
+        AppTheme.spacing.md,
+        AppTheme.spacing.md,
+        AppTheme.spacing.md,
+        0,
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.baseline,
         textBaseline: TextBaseline.alphabetic,
@@ -123,9 +135,19 @@ class _CheckInRecordListPageState extends State<CheckInRecordListPage> {
           SizedBox(width: AppTheme.spacing.sm),
           Text('$_totalDays', style: textTheme.displayLarge),
           SizedBox(width: AppTheme.spacing.xs),
-          Text('天', style: textTheme.bodyLarge?.copyWith(color: colorScheme.onSurfaceVariant)),
+          Text(
+            '天',
+            style: textTheme.bodyLarge?.copyWith(
+              color: colorScheme.onSurfaceVariant,
+            ),
+          ),
           SizedBox(width: AppTheme.spacing.xs),
-          Text('已坚持', style: textTheme.labelLarge?.copyWith(color: colorScheme.onSurfaceVariant)),
+          Text(
+            '已坚持',
+            style: textTheme.labelLarge?.copyWith(
+              color: colorScheme.onSurfaceVariant,
+            ),
+          ),
         ],
       ),
     );
@@ -149,15 +171,21 @@ class _CheckInRecordListPageState extends State<CheckInRecordListPage> {
             Row(
               children: [
                 Expanded(
-                  child: _buildStatItem(colorScheme, '$_monthlyDays', '天', '本月坚持'),
+                  child: _buildStatItem(
+                    colorScheme,
+                    '$_monthlyDays',
+                    '天',
+                    '本月坚持',
+                  ),
                 ),
-                Container(
-                  width: 1,
-                  height: 40,
-                  color: colorScheme.outline,
-                ),
+                Container(width: 1, height: 40, color: colorScheme.outline),
                 Expanded(
-                  child: _buildStatItem(colorScheme, '$_streakDays', '天', '连续坚持'),
+                  child: _buildStatItem(
+                    colorScheme,
+                    '$_streakDays',
+                    '天',
+                    '连续坚持',
+                  ),
                 ),
               ],
             ),
@@ -167,7 +195,12 @@ class _CheckInRecordListPageState extends State<CheckInRecordListPage> {
     );
   }
 
-  Widget _buildStatItem(ColorScheme colorScheme, String value, String unit, String label) {
+  Widget _buildStatItem(
+    ColorScheme colorScheme,
+    String value,
+    String unit,
+    String label,
+  ) {
     final textTheme = Theme.of(context).textTheme;
 
     return Column(
@@ -177,22 +210,43 @@ class _CheckInRecordListPageState extends State<CheckInRecordListPage> {
           crossAxisAlignment: CrossAxisAlignment.baseline,
           textBaseline: TextBaseline.alphabetic,
           children: [
-            Text(value, style: textTheme.headlineMedium?.copyWith(color: colorScheme.onSurface)),
+            Text(
+              value,
+              style: textTheme.headlineMedium?.copyWith(
+                color: colorScheme.onSurface,
+              ),
+            ),
             const SizedBox(width: 2),
-            Text(unit, style: textTheme.labelLarge?.copyWith(color: colorScheme.onSurfaceVariant)),
+            Text(
+              unit,
+              style: textTheme.labelLarge?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+              ),
+            ),
           ],
         ),
         SizedBox(height: AppTheme.spacing.xs),
-        Text(label, style: textTheme.labelLarge?.copyWith(color: colorScheme.onSurfaceVariant)),
+        Text(
+          label,
+          style: textTheme.labelLarge?.copyWith(
+            color: colorScheme.onSurfaceVariant,
+          ),
+        ),
       ],
     );
   }
 
   Widget _buildCalendarList() {
     return ListView.separated(
-      padding: EdgeInsets.fromLTRB(AppTheme.spacing.md, 0, AppTheme.spacing.md, max(AppTheme.spacing.md, MediaQuery.of(context).viewPadding.bottom)),
+      padding: EdgeInsets.fromLTRB(
+        AppTheme.spacing.md,
+        0,
+        AppTheme.spacing.md,
+        max(AppTheme.spacing.md, MediaQuery.of(context).viewPadding.bottom),
+      ),
       itemCount: _months.length,
-      separatorBuilder: (_, _) => SizedBox(height: AppTheme.spacing.md + AppTheme.spacing.xs),
+      separatorBuilder: (_, _) =>
+          SizedBox(height: AppTheme.spacing.md + AppTheme.spacing.xs),
       itemBuilder: (context, index) {
         final month = _months[index];
         return MonthCalendar(

@@ -75,14 +75,16 @@ class MonthCalendar extends StatelessWidget {
       final count = dateCountMap[dateStr] ?? 0;
       final isCompleted = count >= frequency;
 
-      cells.add(Expanded(
-        child: _DayCell(
-          day: day,
-          isCompleted: isCompleted,
-          colorScheme: colorScheme,
-          textTheme: textTheme,
+      cells.add(
+        Expanded(
+          child: _DayCell(
+            day: day,
+            isCompleted: isCompleted,
+            colorScheme: colorScheme,
+            textTheme: textTheme,
+          ),
         ),
-      ));
+      );
 
       if (cells.length == 7) {
         rows.add(SizedBox(height: AppTheme.spacing.sm));

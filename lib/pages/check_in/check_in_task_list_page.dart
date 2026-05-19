@@ -35,11 +35,9 @@ class _CheckInTaskListPageState extends State<CheckInTaskListPage> {
   }
 
   Future<void> _navigateToForm([CheckInTask? task]) async {
-    final result = await Navigator.of(context).push<bool>(
-      AppPageRoute(
-        builder: (_) => CheckInTaskFormPage(task: task),
-      ),
-    );
+    final result = await Navigator.of(
+      context,
+    ).push<bool>(AppPageRoute(builder: (_) => CheckInTaskFormPage(task: task)));
     if (result == true) {
       _loadTasks();
     }
@@ -60,9 +58,7 @@ class _CheckInTaskListPageState extends State<CheckInTaskListPage> {
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            style: TextButton.styleFrom(
-              foregroundColor: colorScheme.error,
-            ),
+            style: TextButton.styleFrom(foregroundColor: colorScheme.error),
             child: const Text('删除'),
           ),
         ],
@@ -81,44 +77,42 @@ class _CheckInTaskListPageState extends State<CheckInTaskListPage> {
     final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('打卡任务'),
-      ),
+      appBar: AppBar(title: const Text('打卡任务')),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _tasks.isEmpty
-              ? const EmptyWidget(
-                  icon: Icons.checklist_rtl_outlined,
-                  message: '暂无打卡任务',
-                )
-              : ListView.builder(
-                  itemCount: _tasks.length,
-                  itemBuilder: (context, index) {
-                    final task = _tasks[index];
-                    return Dismissible(
-                      key: ValueKey(task.id),
-                      direction: DismissDirection.endToStart,
-                      confirmDismiss: (_) => _deleteTask(task),
-                      background: Container(
-                        alignment: Alignment.centerRight,
-                        padding: EdgeInsets.only(right: AppTheme.spacing.lg),
-                        color: colorScheme.error,
-                        child: Icon(
-                          Icons.delete_outline,
-                          color: colorScheme.onError,
-                        ),
-                      ),
-                      child: ListTile(
-                        title: Text(task.title),
-                        subtitle: Text(
-                          '频率: ${task.frequency}  ${task.isEnabled ? "已启用" : "已禁用"}',
-                        ),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () => _navigateToForm(task),
-                      ),
-                    );
-                  },
-                ),
+          ? const EmptyWidget(
+              icon: Icons.checklist_rtl_outlined,
+              message: '暂无打卡任务',
+            )
+          : ListView.builder(
+              itemCount: _tasks.length,
+              itemBuilder: (context, index) {
+                final task = _tasks[index];
+                return Dismissible(
+                  key: ValueKey(task.id),
+                  direction: DismissDirection.endToStart,
+                  confirmDismiss: (_) => _deleteTask(task),
+                  background: Container(
+                    alignment: Alignment.centerRight,
+                    padding: EdgeInsets.only(right: AppTheme.spacing.lg),
+                    color: colorScheme.error,
+                    child: Icon(
+                      Icons.delete_outline,
+                      color: colorScheme.onError,
+                    ),
+                  ),
+                  child: ListTile(
+                    title: Text(task.title),
+                    subtitle: Text(
+                      '频率: ${task.frequency}  ${task.isEnabled ? "已启用" : "已禁用"}',
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => _navigateToForm(task),
+                  ),
+                );
+              },
+            ),
       floatingActionButton: FloatingActionButton(
         onPressed: () => _navigateToForm(),
         child: const Icon(Icons.add),

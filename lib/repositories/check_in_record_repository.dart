@@ -45,13 +45,23 @@ class CheckInRecordRepository {
 
   Future<void> deleteByTask(int taskId) async {
     final db = await DatabaseHelper.instance.db;
-    await db.delete('check_in_records', where: 'task_id = ?', whereArgs: [taskId]);
+    await db.delete(
+      'check_in_records',
+      where: 'task_id = ?',
+      whereArgs: [taskId],
+    );
   }
 
   /// 获取某任务在某月的完成天数（去重日期中 count >= frequency 的天数）
-  Future<int> getMonthlyStats(int taskId, int year, int month, int frequency) async {
+  Future<int> getMonthlyStats(
+    int taskId,
+    int year,
+    int month,
+    int frequency,
+  ) async {
     final dateCountMap = await getDateCountMap(taskId);
-    final prefix = '${year.toString().padLeft(4, '0')}-${month.toString().padLeft(2, '0')}';
+    final prefix =
+        '${year.toString().padLeft(4, '0')}-${month.toString().padLeft(2, '0')}';
     return dateCountMap.entries
         .where((e) => e.key.startsWith(prefix) && e.value >= frequency)
         .length;
@@ -64,7 +74,8 @@ class CheckInRecordRepository {
     final today = DateTime.now();
     final todayStr = _formatDate(today);
 
-    DateTime checkDate = dateCountMap[todayStr] != null && dateCountMap[todayStr]! >= frequency
+    DateTime checkDate =
+        dateCountMap[todayStr] != null && dateCountMap[todayStr]! >= frequency
         ? today
         : today.subtract(const Duration(days: 1));
 
