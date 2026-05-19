@@ -18,11 +18,15 @@ class CheckInTask {
   /// 更新时间（毫秒时间戳）
   final int updatedAt;
 
+  /// 每日打卡开放时间（格式：HH:mm），null 表示全天可打卡
+  final String? opensAt;
+
   CheckInTask({
     this.id,
     required this.title,
     this.isEnabled = true,
     this.frequency = 1,
+    this.opensAt,
     int? createdAt,
     int? updatedAt,
   }) : createdAt = createdAt ?? DateTime.now().millisecondsSinceEpoch,
@@ -36,6 +40,7 @@ class CheckInTask {
       'frequency': frequency,
       'created_at': createdAt,
       'updated_at': updatedAt,
+      'opens_at': opensAt,
     };
   }
 
@@ -47,6 +52,7 @@ class CheckInTask {
       frequency: map['frequency'] as int,
       createdAt: map['created_at'] as int,
       updatedAt: map['updated_at'] as int,
+      opensAt: map['opens_at'] as String?,
     );
   }
 
@@ -55,6 +61,8 @@ class CheckInTask {
     String? title,
     bool? isEnabled,
     int? frequency,
+    String? opensAt,
+    bool clearOpensAt = false,
     int? createdAt,
     int? updatedAt,
   }) {
@@ -63,6 +71,7 @@ class CheckInTask {
       title: title ?? this.title,
       isEnabled: isEnabled ?? this.isEnabled,
       frequency: frequency ?? this.frequency,
+      opensAt: clearOpensAt ? null : (opensAt ?? this.opensAt),
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
