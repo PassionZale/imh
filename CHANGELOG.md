@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.2.2
+
+### Changed
+- 迁移发布流程至 /release 命令，移除 release.sh 脚本
+- 移除 CHANGELOG_GUIDE.md，发布规范由 release 技能管理
+
 ## 2.2.1
 
 ### Fixed
