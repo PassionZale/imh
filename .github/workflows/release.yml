@@ -50,7 +50,7 @@ jobs:
         run: |
           VERSION="${{ steps.extract_version.outputs.VERSION }}"
           # Extract content between ## [$VERSION] and the next ## heading
-          awk "/## \[$VERSION\]/,/^## \[/"' CHANGELOG.md | sed '1d;$d' > release_notes.md
+          awk "/## \[$VERSION\]/,/^## \[/" CHANGELOG.md | sed '1d;$d' > release_notes.md
           # Check if release notes were found
           if [ -s release_notes.md ]; then
             echo "RELEASE_NOTES<<EOF" >> $GITHUB_ENV
