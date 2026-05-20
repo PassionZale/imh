@@ -7,13 +7,11 @@
 ### 版本标题格式
 
 ```markdown
-## [版本号] - YYYY-MM-DD
+## 版本号
 ```
 
 - 版本号遵循 [Semantic Versioning](https://semver.org/spec/v2.0.0.html)：`major.minor.patch`
-- 日期使用 ISO 8601 格式：`YYYY-MM-DD`
-- **发布前**：`## [Unreleased]`（无日期）
-- **发布后**：`## [2.1.0] - 2024-05-07`（有日期）
+- 示例：`## 2.2.0`
 
 ### 标准分类
 
@@ -36,26 +34,14 @@
   - 来组织相关内容
 ```
 
-### 底部链接
-
-```markdown
-[Unreleased]: https://github.com/PassionZale/imh/compare/v2.1.0...HEAD
-[2.1.0]: https://github.com/PassionZale/imh/releases/tag/v2.1.0
-[2.0.0]: https://github.com/PassionZale/imh/compare/v1.2.0...v2.0.0
-```
-
-- **Unreleased**：从最新版本到 HEAD（开发中）
-- **最新版本**：链接到 releases/tag（绝对链接）
-- **其他版本**：链接到 compare（显示版本间差异）
-
 ## 发布流程
 
 ### 1. 开发阶段
 
-在 `[Unreleased]` 部分添加正在开发的功能：
+直接在版本号下添加变更内容（手动添加新版本标题）：
 
 ```markdown
-## [Unreleased]
+## 2.3.0
 
 ### Added
 - 正在开发的新功能 A
@@ -65,47 +51,36 @@
 - 修复的问题
 ```
 
-### 2. 准备发布
+### 2. 运行发布脚本
 
-运行发布脚本前，确保 CHANGELOG 已更新：
+确保 CHANGELOG 已更新后运行：
 
 ```bash
-# 检查 CHANGELOG 是否有 [Unreleased] 内容
-head -20 CHANGELOG.md
-
-# 如果有，继续发布流程
-./scripts/release.sh
+./scripts/release.sh patch   # patch 版本
+./scripts/release.sh minor   # minor 版本
+./scripts/release.sh major   # major 版本
 ```
 
-### 3. 发布时自动处理
+脚本会自动：
+1. 更新 `pubspec.yaml` 版本号
+2. 提交变更并推送
+3. 创建并推送 git tag
+4. 触发 GitHub Actions 自动构建
 
-`scripts/release.sh` 脚本会自动：
-
-1. 检查 CHANGELOG 是否有 `[Unreleased]` 内容
-2. 提示选择版本升级类型（patch/minor/major）
-3. 运行 `cider bump` 更新版本号
-4. 将 `[Unreleased]` 内容移动到新版本下
-5. 添加发布日期
-6. 更新底部版本链接
-7. 创建并推送 git tag
-8. 触发 GitHub Actions 自动构建
-
-### 4. 发布后
+### 3. 发布后
 
 CHANGELOG 状态示例：
 
 ```markdown
-## [Unreleased]
-（空，等待下一个版本的变更）
-
-## [2.2.0] - 2024-05-20
+## 2.3.0
 
 ### Added
-- 刚发布的功能
+- 新功能 A
 
-[Unreleased]: https://github.com/PassionZale/imh/compare/v2.2.0...HEAD
-[2.2.0]: https://github.com/PassionZale/imh/releases/tag/v2.2.0
-```
+### Fixed
+- 修复问题 X
+
+## 2.2.0
 
 ## 版本号选择指南
 
@@ -119,17 +94,17 @@ CHANGELOG 状态示例：
 
 ### 判断标准
 
-**Patch** (`cider bump patch`):
+**Patch**:
 - Bug 修复
 - 性能优化
 - UI 微调
 
-**Minor** (`cider bump minor`):
+**Minor**:
 - 新增功能
 - 功能增强
 - 向下兼容的 API 变更
 
-**Major** (`cider bump major`):
+**Major**:
 - 数据库结构变更
 - 删除或重命名现有功能
 - 不兼容的配置变更
@@ -143,15 +118,13 @@ CHANGELOG 状态示例：
     ↓
 运行 ./scripts/release.sh
     ↓
-脚本处理 CHANGELOG
-    ↓
 创建并推送 git tag
     ↓
 GitHub Actions 触发
     ↓
 从 CHANGELOG 提取 Release Notes
     ↓
-创建/更新 GitHub Release
+创建 GitHub Release
     ↓
 上传 APK 到 Release
 ```
@@ -169,64 +142,7 @@ GitHub Release 的描述直接使用 CHANGELOG 中对应版本的内容：
 - 修复问题 X
 ```
 
-这样用户在 GitHub Releases 页面看到的和 CHANGELOG 中的一致。
-
-## 示例
-
-### 完整发布周期示例
-
-**1. 开发阶段** - CHANGELOG 状态：
-
-```markdown
-## [Unreleased]
-
-### Added
-- 版本自动更新功能
-  - GitHub Releases API 集成
-  - App 内版本检测
-  - APK 下载和安装
-
-### Changed
-- 重构设置页面布局
-
-[Unreleased]: https://github.com/PassionZale/imh/compare/v2.1.0...HEAD
-[2.1.0]: https://github.com/PassionZale/imh/releases/tag/v2.1.0
-```
-
-**2. 运行发布脚本**：
-
-```bash
-./scripts/release.sh
-# 选择: minor（因为是新功能）
-# 脚本自动完成所有操作
-```
-
-**3. 发布后** - CHANGELOG 状态：
-
-```markdown
-## [Unreleased]
-
-## [2.2.0] - 2024-05-20
-
-### Added
-- 版本自动更新功能
-  - GitHub Releases API 集成
-  - App 内版本检测
-  - APK 下载和安装
-
-### Changed
-- 重构设置页面布局
-
-[Unreleased]: https://github.com/PassionZale/imh/compare/v2.2.0...HEAD
-[2.2.0]: https://github.com/PassionZale/imh/releases/tag/v2.2.0
-[2.1.0]: https://github.com/PassionZale/imh/compare/v1.2.0...v2.1.0
-```
-
 ## 常见问题
-
-### Q: 如果忘记更新 CHANGELOG 怎么办？
-
-脚本会检测 `[Unreleased]` 是否为空，如果为空会提示你先更新 CHANGELOG。
 
 ### Q: 可以修改已发布的版本的 CHANGELOG 吗？
 
@@ -237,11 +153,10 @@ GitHub Release 的描述直接使用 CHANGELOG 中对应版本的内容：
 
 ### Q: 如何回滚一个版本？
 
-使用 `cider bump` 的回滚功能，或手动编辑 CHANGELOG 和版本号。
+手动编辑 CHANGELOG 和 `pubspec.yaml` 版本号。
 
 ## 参考资源
 
 - [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
-- [How to Unrelease](https://keepachangelog.com/en/1.0.0/#how)
 - [项目 CHANGELOG](./CHANGELOG.md)
