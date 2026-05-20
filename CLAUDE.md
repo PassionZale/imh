@@ -33,10 +33,6 @@ flutter test test/path/to/test.dart
 ./scripts/build.sh major     # bump major + build
 ./scripts/build.sh release   # build without version bump
 
-# Release to GitHub - 正式发布，触发 CI/CD 自动构建
-./scripts/release.sh patch   # bump patch + 推送 tag + 触发 Actions
-./scripts/release.sh minor   # bump minor + 推送 tag + 触发 Actions
-./scripts/release.sh major   # bump major + 推送 tag + 触发 Actions
 ```
 
 ## Architecture
