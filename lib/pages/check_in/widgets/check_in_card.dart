@@ -151,6 +151,19 @@ class _CheckInCardState extends State<CheckInCard>
                   ),
               ],
             ),
+            if (widget.task.description != null &&
+                widget.task.description!.isNotEmpty)
+              Padding(
+                padding: EdgeInsets.only(top: AppTheme.spacing.xs),
+                child: Text(
+                  widget.task.description!,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
             SizedBox(height: AppTheme.spacing.md),
             TweenAnimationBuilder<int>(
               tween: IntTween(begin: 0, end: widget.totalDays),
