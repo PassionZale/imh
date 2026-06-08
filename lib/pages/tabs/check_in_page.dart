@@ -3,6 +3,7 @@ import 'package:imh/database/models/check_in_task.dart';
 import 'package:imh/database/models/check_in_record.dart';
 import 'package:imh/repositories/check_in_task_repository.dart';
 import 'package:imh/repositories/check_in_record_repository.dart';
+import 'package:imh/services/notification_service.dart';
 import 'package:imh/components/empty/empty.dart';
 import 'package:imh/theme/app_theme.dart';
 import 'package:imh/pages/check_in/widgets/check_in_card.dart';
@@ -79,6 +80,7 @@ class CheckInPageState extends State<CheckInPage> {
     if (task.id == null) return;
     await _recordRepo.create(CheckInRecord(taskId: task.id!, date: _today));
     await loadData();
+    NotificationService.instance.pushCurrentStatus();
   }
 
   void refresh() {

@@ -1,7 +1,9 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:imh/database/models/user.dart';
 import 'package:imh/services/current_user_service.dart';
+import 'package:imh/services/notification_service.dart';
 import 'package:imh/services/theme_service.dart';
 import 'package:imh/services/version_update_service.dart';
 import 'package:imh/theme/app_theme.dart';
@@ -30,6 +32,7 @@ class _SettingPageState extends State<SettingPage> {
     CurrentUserService.instance.addListener(_onUserChanged);
     ThemeService.instance.addListener(_onThemeChanged);
     VersionUpdateService.instance.addListener(_onVersionUpdateChanged);
+    NotificationService.instance.addListener(_onNotificationChanged);
     // Check for updates when entering settings page
     VersionUpdateService.instance.checkForUpdate();
   }
@@ -39,6 +42,7 @@ class _SettingPageState extends State<SettingPage> {
     CurrentUserService.instance.removeListener(_onUserChanged);
     ThemeService.instance.removeListener(_onThemeChanged);
     VersionUpdateService.instance.removeListener(_onVersionUpdateChanged);
+    NotificationService.instance.removeListener(_onNotificationChanged);
     super.dispose();
   }
 
@@ -53,6 +57,10 @@ class _SettingPageState extends State<SettingPage> {
   }
 
   void _onVersionUpdateChanged() {
+    setState(() {});
+  }
+
+  void _onNotificationChanged() {
     setState(() {});
   }
 
@@ -145,6 +153,34 @@ class _SettingPageState extends State<SettingPage> {
     );
   }
 
+  Future<void> _onNotificationToggle(bool value) async {
+    if (value) {
+      // 开启：先请求通知权限（Android 13+）
+      final permission =
+          await FlutterForegroundTask.checkNotificationPermission();
+      if (permission != NotificationPermission.granted) {
+        final requested =
+            await FlutterForegroundTask.requestNotificationPermission();
+        if (requested != NotificationPermission.granted) {
+          // 用户拒绝权限，回弹开关
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('需要通知权限才能开启通知提醒')),
+            );
+          }
+          return;
+        }
+      }
+      await NotificationService.instance.setEnabled(true);
+      await NotificationService.instance.startService();
+      await NotificationService.instance.pushCurrentStatus();
+    } else {
+      // 关闭：停止前台服务
+      await NotificationService.instance.stopService();
+      await NotificationService.instance.setEnabled(false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
@@ -221,6 +257,14 @@ class _SettingPageState extends State<SettingPage> {
                           title: const Text('环境变量'),
                           trailing: const Icon(Icons.chevron_right),
                           onTap: _navigateToEnvSettings,
+                        ),
+                        const Divider(height: 1),
+                        SwitchListTile(
+                          contentPadding: EdgeInsets.zero,
+                          secondary: const Icon(Icons.notifications_outlined),
+                          title: const Text('通知提醒'),
+                          value: NotificationService.instance.enabled,
+                          onChanged: _onNotificationToggle,
                         ),
                         const Divider(height: 1),
                         ListTile(

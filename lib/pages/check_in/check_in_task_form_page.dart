@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:imh/database/models/check_in_task.dart';
 import 'package:imh/repositories/check_in_task_repository.dart';
+import 'package:imh/services/notification_service.dart';
 import 'package:imh/theme/app_theme.dart';
 
 class CheckInTaskFormPage extends StatefulWidget {
@@ -90,6 +91,8 @@ class _CheckInTaskFormPageState extends State<CheckInTaskFormPage> {
     }
 
     if (mounted) {
+      // 任务创建/编辑成功后更新常驻通知
+      NotificationService.instance.pushCurrentStatus();
       Navigator.of(context).pop(true);
     }
   }
