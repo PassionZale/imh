@@ -1,11 +1,27 @@
 import 'package:flutter/material.dart';
 import 'package:imh/theme/app_theme.dart';
 
+/// 日期单元格的渲染状态
+enum DayState {
+  /// 已完成（打卡次数 >= frequency）
+  completed,
+
+  /// 可补卡（在补卡窗口内、过去日期、未完成）
+  makeupEligible,
+
+  /// 不可补卡/无状态
+  unavailable,
+}
+
 class MonthCalendar extends StatelessWidget {
   final int year;
   final int month;
   final Map<String, int> dateCountMap;
   final int frequency;
+  final int makeupDays;
+
+  /// 可补卡日期的点击回调，参数为日期字符串 'YYYY-MM-DD'
+  final void Function(String date)? onMakeupTap;
 
   const MonthCalendar({
     super.key,
@@ -13,6 +29,8 @@ class MonthCalendar extends StatelessWidget {
     required this.month,
     required this.dateCountMap,
     required this.frequency,
+    this.makeupDays = 3,
+    this.onMakeupTap,
   });
 
   @override
@@ -35,7 +53,7 @@ class MonthCalendar extends StatelessWidget {
         ),
         _buildWeekHeader(colorScheme, textTheme),
         SizedBox(height: AppTheme.spacing.sm),
-        ..._buildWeekRows(colorScheme, textTheme),
+        ..._buildWeekRows(context, colorScheme, textTheme),
       ],
     );
   }
@@ -58,12 +76,19 @@ class MonthCalendar extends StatelessWidget {
     );
   }
 
-  List<Widget> _buildWeekRows(ColorScheme colorScheme, TextTheme textTheme) {
+  List<Widget> _buildWeekRows(
+    BuildContext context,
+    ColorScheme colorScheme,
+    TextTheme textTheme,
+  ) {
     final firstDay = DateTime(year, month, 1);
     final daysInMonth = DateTime(year, month + 1, 0).day;
     final startWeekday = firstDay.weekday % 7; // Sunday = 0
     final rows = <Widget>[];
     final cells = <Widget>[];
+
+    final today = DateTime.now();
+    final todayStr = _formatDate(today);
 
     // Empty cells before first day
     for (int i = 0; i < startWeekday; i++) {
@@ -75,11 +100,27 @@ class MonthCalendar extends StatelessWidget {
       final count = dateCountMap[dateStr] ?? 0;
       final isCompleted = count >= frequency;
 
+      // 判断是否为过去日期（不包含今天）
+      final cellDate = DateTime(year, month, day);
+      final isPast = dateStr.compareTo(todayStr) < 0;
+
+      // 判断是否在补卡窗口内
+      final isWithinMakeupWindow = isPast &&
+          today.difference(cellDate).inDays <= makeupDays;
+
+      final dayState = isCompleted
+          ? DayState.completed
+          : (isWithinMakeupWindow ? DayState.makeupEligible : DayState.unavailable);
+
       cells.add(
         Expanded(
           child: _DayCell(
             day: day,
-            isCompleted: isCompleted,
+            dayState: dayState,
+            isFuture: dateStr.compareTo(todayStr) > 0,
+            onTap: dayState == DayState.makeupEligible
+                ? () => onMakeupTap?.call(dateStr)
+                : null,
             colorScheme: colorScheme,
             textTheme: textTheme,
           ),
@@ -114,33 +155,60 @@ class MonthCalendar extends StatelessWidget {
 
 class _DayCell extends StatelessWidget {
   final int day;
-  final bool isCompleted;
+  final DayState dayState;
+  final bool isFuture;
+  final VoidCallback? onTap;
   final ColorScheme colorScheme;
   final TextTheme textTheme;
 
   const _DayCell({
     required this.day,
-    required this.isCompleted,
+    required this.dayState,
+    required this.isFuture,
+    this.onTap,
     required this.colorScheme,
     required this.textTheme,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Container(
-        width: AppTheme.spacing.xl,
-        height: AppTheme.spacing.xl,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: isCompleted ? colorScheme.primary : Colors.transparent,
-        ),
-        alignment: Alignment.center,
-        child: Text(
-          '$day',
-          style: textTheme.labelLarge?.copyWith(
-            fontWeight: isCompleted ? FontWeight.w600 : FontWeight.normal,
-            color: isCompleted ? colorScheme.onPrimary : colorScheme.onSurface,
+    final bool isCompleted = dayState == DayState.completed;
+    final bool isMakeupEligible = dayState == DayState.makeupEligible;
+
+    Color? bgColor;
+    Color textColor;
+
+    if (isCompleted) {
+      bgColor = colorScheme.primary;
+      textColor = colorScheme.onPrimary;
+    } else if (isMakeupEligible) {
+      bgColor = colorScheme.primary.withValues(alpha: 0.2);
+      textColor = colorScheme.onSurface;
+    } else {
+      bgColor = Colors.transparent;
+      textColor = isFuture
+          ? colorScheme.onSurface.withValues(alpha: 0.3)
+          : colorScheme.onSurface;
+    }
+
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Center(
+        child: Container(
+          width: AppTheme.spacing.xl,
+          height: AppTheme.spacing.xl,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: bgColor,
+          ),
+          alignment: Alignment.center,
+          child: Text(
+            '$day',
+            style: textTheme.labelLarge?.copyWith(
+              fontWeight: isCompleted ? FontWeight.w600 : FontWeight.normal,
+              color: textColor,
+            ),
           ),
         ),
       ),

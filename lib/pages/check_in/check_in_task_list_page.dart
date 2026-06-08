@@ -104,8 +104,24 @@ class _CheckInTaskListPageState extends State<CheckInTaskListPage> {
                   ),
                   child: ListTile(
                     title: Text(task.title),
-                    subtitle: Text(
-                      '频率: ${task.frequency}  ${task.isEnabled ? "已启用" : "已禁用"}',
+                    subtitle: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (task.description != null &&
+                            task.description!.isNotEmpty)
+                          Text(
+                            task.description!,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        Text(
+                          '频率: ${task.frequency}  ${task.isEnabled ? "已启用" : "已禁用"}',
+                        ),
+                      ],
                     ),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => _navigateToForm(task),

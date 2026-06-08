@@ -19,7 +19,7 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 4,
+      version: 5,
       onCreate: _onCreate,
       onUpgrade: _onUpgrade,
     );
@@ -33,6 +33,8 @@ class DatabaseHelper {
         is_enabled INTEGER NOT NULL DEFAULT 1,    -- 是否启用（0=禁用，1=启用）
         frequency INTEGER NOT NULL DEFAULT 1,     -- 每日打卡次数
         opens_at TEXT,                            -- 每日打卡开放时间（HH:mm），null=全天可打卡
+        description TEXT,                         -- 任务描述（可选）
+        makeup_days INTEGER NOT NULL DEFAULT 3,   -- 补卡天数窗口
         created_at INTEGER NOT NULL,              -- 创建时间（毫秒时间戳）
         updated_at INTEGER NOT NULL               -- 更新时间（毫秒时间戳）
       )
@@ -95,6 +97,14 @@ class DatabaseHelper {
     }
     if (oldVersion < 4) {
       await db.execute('ALTER TABLE check_in_tasks ADD COLUMN opens_at TEXT');
+    }
+    if (oldVersion < 5) {
+      await db.execute(
+        'ALTER TABLE check_in_tasks ADD COLUMN description TEXT',
+      );
+      await db.execute(
+        'ALTER TABLE check_in_tasks ADD COLUMN makeup_days INTEGER NOT NULL DEFAULT 3',
+      );
     }
   }
 

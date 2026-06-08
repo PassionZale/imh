@@ -108,4 +108,39 @@ class CheckInRecordRepository {
         '${date.month.toString().padLeft(2, '0')}-'
         '${date.day.toString().padLeft(2, '0')}';
   }
+
+  /// 根据 taskId 和日期范围查询每天的打卡次数
+  /// 返回 { 'YYYY-MM-DD': count }，仅包含有记录的日期
+  Future<Map<String, int>> getCountByTaskAndDateRange(
+    int taskId,
+    String startDate,
+    String endDate,
+  ) async {
+    final db = await DatabaseHelper.instance.db;
+    final maps = await db.query(
+      'check_in_records',
+      columns: ['date', 'COUNT(*) as cnt'],
+      where: 'task_id = ? AND date >= ? AND date < ?',
+      whereArgs: [taskId, startDate, endDate],
+      groupBy: 'date',
+    );
+    return {for (final m in maps) m['date'] as String: m['cnt'] as int};
+  }
+
+  /// 批量创建指定日期的打卡记录（用于补卡）
+  /// 返回创建的记录数量
+  Future<int> batchCreateForDate(int taskId, String date, int count) async {
+    final db = await DatabaseHelper.instance.db;
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final batch = db.batch();
+    for (int i = 0; i < count; i++) {
+      batch.insert('check_in_records', {
+        'task_id': taskId,
+        'date': date,
+        'created_at': now,
+      });
+    }
+    await batch.commit(noResult: true);
+    return count;
+  }
 }

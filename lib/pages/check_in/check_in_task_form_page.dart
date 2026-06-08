@@ -16,7 +16,9 @@ class CheckInTaskFormPage extends StatefulWidget {
 class _CheckInTaskFormPageState extends State<CheckInTaskFormPage> {
   final _formKey = GlobalKey<FormState>();
   final _titleController = TextEditingController();
+  final _descriptionController = TextEditingController();
   final _frequencyController = TextEditingController();
+  final _makeupDaysController = TextEditingController();
   final _opensAtController = TextEditingController();
   bool _isEnabled = true;
   bool _isSubmitting = false;
@@ -30,7 +32,9 @@ class _CheckInTaskFormPageState extends State<CheckInTaskFormPage> {
     super.initState();
     if (widget.task != null) {
       _titleController.text = widget.task!.title;
+      _descriptionController.text = widget.task!.description ?? '';
       _frequencyController.text = widget.task!.frequency.toString();
+      _makeupDaysController.text = widget.task!.makeupDays.toString();
       _isEnabled = widget.task!.isEnabled;
       _opensAt = widget.task!.opensAt;
       if (_opensAt != null) {
@@ -38,13 +42,16 @@ class _CheckInTaskFormPageState extends State<CheckInTaskFormPage> {
       }
     } else {
       _frequencyController.text = '1';
+      _makeupDaysController.text = '3';
     }
   }
 
   @override
   void dispose() {
     _titleController.dispose();
+    _descriptionController.dispose();
     _frequencyController.dispose();
+    _makeupDaysController.dispose();
     _opensAtController.dispose();
     super.dispose();
   }
@@ -58,17 +65,26 @@ class _CheckInTaskFormPageState extends State<CheckInTaskFormPage> {
     if (_isEditing) {
       final updated = widget.task!.copyWith(
         title: _titleController.text,
+        description: _descriptionController.text.isEmpty
+            ? null
+            : _descriptionController.text,
+        clearDescription: _descriptionController.text.isEmpty,
         frequency: int.tryParse(_frequencyController.text) ?? 1,
         isEnabled: _isEnabled,
         opensAt: _opensAt,
+        makeupDays: int.tryParse(_makeupDaysController.text) ?? 3,
       );
       await _repository.update(updated);
     } else {
       final task = CheckInTask(
         title: _titleController.text,
+        description: _descriptionController.text.isEmpty
+            ? null
+            : _descriptionController.text,
         frequency: int.tryParse(_frequencyController.text) ?? 1,
         isEnabled: _isEnabled,
         opensAt: _opensAt,
+        makeupDays: int.tryParse(_makeupDaysController.text) ?? 3,
       );
       await _repository.create(task);
     }
@@ -204,6 +220,17 @@ class _CheckInTaskFormPageState extends State<CheckInTaskFormPage> {
               ),
               SizedBox(height: AppTheme.spacing.md),
               TextFormField(
+                controller: _descriptionController,
+                decoration: const InputDecoration(
+                  labelText: '任务描述',
+                  hintText: '选填，简要描述任务',
+                  prefixIcon: Icon(Icons.description_outlined),
+                ),
+                maxLines: null,
+                textInputAction: TextInputAction.done,
+              ),
+              SizedBox(height: AppTheme.spacing.md),
+              TextFormField(
                 controller: _frequencyController,
                 decoration: const InputDecoration(
                   labelText: '频率',
@@ -211,6 +238,24 @@ class _CheckInTaskFormPageState extends State<CheckInTaskFormPage> {
                   prefixIcon: Icon(Icons.repeat),
                 ),
                 keyboardType: TextInputType.number,
+                enabled: !_isEditing,
+              ),
+              SizedBox(height: AppTheme.spacing.md),
+              TextFormField(
+                controller: _makeupDaysController,
+                decoration: const InputDecoration(
+                  labelText: '补卡天数',
+                  hintText: '允许补卡的天数窗口',
+                  prefixIcon: Icon(Icons.history),
+                ),
+                keyboardType: TextInputType.number,
+                validator: (value) {
+                  final v = int.tryParse(value ?? '');
+                  if (v != null && v < 0) {
+                    return '补卡天数不能为负数';
+                  }
+                  return null;
+                },
               ),
               SizedBox(height: AppTheme.spacing.md),
               TextFormField(

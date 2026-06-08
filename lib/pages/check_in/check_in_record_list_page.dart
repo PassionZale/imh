@@ -30,6 +30,45 @@ class _CheckInRecordListPageState extends State<CheckInRecordListPage> {
     _loadData();
   }
 
+  Future<void> _onMakeupTap(String date) async {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('确认补卡'),
+        content: Text('确认补卡 $date ？'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('取消'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            style: TextButton.styleFrom(foregroundColor: colorScheme.primary),
+            child: const Text('确认'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true) return;
+
+    // 计算差额：需要补多少条记录
+    final currentCount = _dateCountMap[date] ?? 0;
+    final deficit = widget.task.frequency - currentCount;
+    if (deficit <= 0) return;
+
+    await _recordRepo.batchCreateForDate(
+      widget.task.id!,
+      date,
+      deficit,
+    );
+
+    // 刷新所有数据
+    _loadData();
+  }
+
   Future<void> _loadData() async {
     final taskId = widget.task.id!;
     final frequency = widget.task.frequency;
@@ -254,6 +293,8 @@ class _CheckInRecordListPageState extends State<CheckInRecordListPage> {
           month: month.month,
           dateCountMap: _dateCountMap,
           frequency: widget.task.frequency,
+          makeupDays: widget.task.makeupDays,
+          onMakeupTap: _onMakeupTap,
         );
       },
     );

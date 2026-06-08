@@ -11,6 +11,8 @@ class CheckInTaskRepository {
       'created_at': task.createdAt,
       'updated_at': task.updatedAt,
       'opens_at': task.opensAt,
+      'description': task.description,
+      'makeup_days': task.makeupDays,
     });
     return task.copyWith(id: id);
   }
@@ -57,6 +59,8 @@ class CheckInTaskRepository {
         'is_enabled': task.isEnabled ? 1 : 0,
         'frequency': task.frequency,
         'opens_at': task.opensAt,
+        'description': task.description,
+        'makeup_days': task.makeupDays,
         'updated_at': now,
       },
       where: 'id = ?',

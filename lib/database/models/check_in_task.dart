@@ -21,12 +21,20 @@ class CheckInTask {
   /// 每日打卡开放时间（格式：HH:mm），null 表示全天可打卡
   final String? opensAt;
 
+  /// 任务描述（可选）
+  final String? description;
+
+  /// 补卡天数窗口（默认 3）
+  final int makeupDays;
+
   CheckInTask({
     this.id,
     required this.title,
     this.isEnabled = true,
     this.frequency = 1,
     this.opensAt,
+    this.description,
+    this.makeupDays = 3,
     int? createdAt,
     int? updatedAt,
   }) : createdAt = createdAt ?? DateTime.now().millisecondsSinceEpoch,
@@ -41,6 +49,8 @@ class CheckInTask {
       'created_at': createdAt,
       'updated_at': updatedAt,
       'opens_at': opensAt,
+      'description': description,
+      'makeup_days': makeupDays,
     };
   }
 
@@ -53,6 +63,8 @@ class CheckInTask {
       createdAt: map['created_at'] as int,
       updatedAt: map['updated_at'] as int,
       opensAt: map['opens_at'] as String?,
+      description: map['description'] as String?,
+      makeupDays: map['makeup_days'] as int? ?? 3,
     );
   }
 
@@ -63,6 +75,9 @@ class CheckInTask {
     int? frequency,
     String? opensAt,
     bool clearOpensAt = false,
+    String? description,
+    bool clearDescription = false,
+    int? makeupDays,
     int? createdAt,
     int? updatedAt,
   }) {
@@ -72,6 +87,8 @@ class CheckInTask {
       isEnabled: isEnabled ?? this.isEnabled,
       frequency: frequency ?? this.frequency,
       opensAt: clearOpensAt ? null : (opensAt ?? this.opensAt),
+      description: clearDescription ? null : (description ?? this.description),
+      makeupDays: makeupDays ?? this.makeupDays,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
