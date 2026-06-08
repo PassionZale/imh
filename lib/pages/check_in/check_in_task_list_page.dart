@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:imh/database/models/check_in_task.dart';
 import 'package:imh/repositories/check_in_task_repository.dart';
+import 'package:imh/services/notification_service.dart';
 import 'package:imh/components/empty/empty.dart';
 import 'package:imh/theme/app_theme.dart';
 import 'package:imh/theme/app_page_route.dart';
@@ -68,6 +69,8 @@ class _CheckInTaskListPageState extends State<CheckInTaskListPage> {
     if (confirmed == true && task.id != null) {
       await _repository.delete(task.id!);
       _loadTasks();
+      // 删除任务后更新常驻通知
+      NotificationService.instance.pushCurrentStatus();
     }
     return confirmed;
   }

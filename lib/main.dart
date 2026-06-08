@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:imh/services/current_user_service.dart';
 import 'package:imh/services/llm_service.dart';
+import 'package:imh/services/notification_service.dart';
 import 'package:imh/services/theme_service.dart';
 import 'package:imh/services/version_update_service.dart';
 import 'package:imh/theme/app_theme.dart';
@@ -13,7 +14,18 @@ void main() async {
   await LlmService.instance.init();
   await ThemeService.instance.init();
   await VersionUpdateService.instance.init();
+
+  // 初始化通知服务
+  NotificationService.instance.initForegroundTask();
+  await NotificationService.instance.init();
+
   runApp(const MyApp());
+
+  // App 启动后：若通知开关开启则启动服务并推送数据
+  if (NotificationService.instance.enabled) {
+    await NotificationService.instance.startService();
+    await NotificationService.instance.pushCurrentStatus();
+  }
 }
 
 class MyApp extends StatelessWidget {

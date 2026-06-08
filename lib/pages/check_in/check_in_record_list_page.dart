@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:imh/theme/app_theme.dart';
 import 'package:imh/database/models/check_in_task.dart';
 import 'package:imh/repositories/check_in_record_repository.dart';
+import 'package:imh/services/notification_service.dart';
 import 'package:imh/pages/check_in/widgets/month_calendar.dart';
 
 class CheckInRecordListPage extends StatefulWidget {
@@ -67,6 +68,8 @@ class _CheckInRecordListPageState extends State<CheckInRecordListPage> {
 
     // 刷新所有数据
     _loadData();
+    // 更新常驻通知
+    NotificationService.instance.pushCurrentStatus();
   }
 
   Future<void> _loadData() async {
