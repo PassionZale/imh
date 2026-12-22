@@ -178,10 +178,7 @@ void main() {
     });
 
     test('update 传入 id 为 null 抛 ArgumentError', () {
-      expect(
-        () => repo.update(record()),
-        throwsArgumentError,
-      );
+      expect(() => repo.update(record()), throwsArgumentError);
     });
   });
 

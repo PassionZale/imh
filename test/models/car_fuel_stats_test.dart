@@ -80,7 +80,12 @@ void main() {
       final stats = CarFuelStats.calculate([
         _record(liters: 40, mileage: 10000, date: '2026-01-01', totalCost: 300),
         _record(liters: 30, mileage: 10500, date: '2026-01-10', totalCost: 225),
-        _record(liters: 25, mileage: 10900, date: '2026-01-20', totalCost: 187.5),
+        _record(
+          liters: 25,
+          mileage: 10900,
+          date: '2026-01-20',
+          totalCost: 187.5,
+        ),
       ]);
 
       expect(stats.totalCount, 3);

@@ -1,9 +1,15 @@
+import 'package:flutter/foundation.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
 
 class DatabaseHelper {
   static final DatabaseHelper instance = DatabaseHelper._internal();
   static Database? _db;
+
+  /// 仅供测试覆盖数据库文件名，使各测试文件使用独立的数据库
+  /// （默认 imh.db，生产代码不要设置此字段）
+  @visibleForTesting
+  static String? databaseName;
 
   DatabaseHelper._internal();
 
@@ -15,7 +21,7 @@ class DatabaseHelper {
 
   Future<Database> _initDb() async {
     final databasesPath = await getDatabasesPath();
-    final path = join(databasesPath, 'imh.db');
+    final path = join(databasesPath, databaseName ?? 'imh.db');
 
     return await openDatabase(
       path,
