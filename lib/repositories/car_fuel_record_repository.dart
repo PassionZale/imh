@@ -13,19 +13,22 @@ class NotLatestRecordException implements Exception {
 class CarFuelRecordRepository {
   /// 计算增量字段（mileageDelta, consumption, costPerKm）
   /// 查询该车辆上一条记录（按 date 排序），并计算增量
+  ///
+  /// [excludeId]：更新场景下传入被编辑记录的 id，避免取到自己当作"上一条"
   Future<Map<String, dynamic>> _calculateDeltaFields(
     int carId,
     int mileage,
     double liters,
-    double totalCost,
-  ) async {
+    double totalCost, {
+    int? excludeId,
+  }) async {
     final db = await DatabaseHelper.instance.db;
 
     // 查询该车辆上一条记录（按 date DESC, created_at DESC 排序，取第一条）
     final maps = await db.query(
       'car_fuel_record',
-      where: 'car_id = ?',
-      whereArgs: [carId],
+      where: excludeId != null ? 'car_id = ? AND id != ?' : 'car_id = ?',
+      whereArgs: excludeId != null ? [carId, excludeId] : [carId],
       orderBy: 'date DESC, created_at DESC',
       limit: 1,
     );
@@ -133,12 +136,13 @@ class CarFuelRecordRepository {
       throw NotLatestRecordException('只能编辑最新记录');
     }
 
-    // 计算增量字段
+    // 计算增量字段（排除被编辑记录自身，否则会取到自己当作"上一条"）
     final deltaFields = await _calculateDeltaFields(
       record.carId,
       record.mileage,
       record.liters,
       record.totalCost,
+      excludeId: record.id,
     );
 
     await db.update(
