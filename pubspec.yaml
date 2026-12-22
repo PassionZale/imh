@@ -49,13 +49,14 @@ dependencies:
 
   # Version update
   ota_update: ^6.0.0
-  package_info_plus: ^8.0.0
+  package_info_plus: ^10.0.0
   http: ^1.2.0
 
   # File picker
 
   # Foreground service
   flutter_foreground_task: ^9.2.2
+  zero_inspector_kit: ^2.4.0
 
 dev_dependencies:
   flutter_test:

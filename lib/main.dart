@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zero_inspector_kit/zero_inspector_kit.dart';
 import 'package:imh/services/current_user_service.dart';
 import 'package:imh/services/llm_service.dart';
 import 'package:imh/services/notification_service.dart';
@@ -19,7 +20,8 @@ void main() async {
   NotificationService.instance.initForegroundTask();
   await NotificationService.instance.init();
 
-  runApp(const MyApp());
+  // 开发调试控制台：debug 构建启用悬浮按钮，release 构建自动禁用
+  ZeroInspectorKit.runAppWithInspector(const MyApp());
 
   // App 启动后：若通知开关开启则启动服务并推送数据
   if (NotificationService.instance.enabled) {
@@ -38,6 +40,7 @@ class MyApp extends StatelessWidget {
       builder: (context, _) {
         return MaterialApp(
           title: 'IMH',
+          navigatorObservers: [InspectorRouteObserver()],
           theme: AppTheme.lightTheme,
           darkTheme: AppTheme.darkTheme,
           themeMode: ThemeService.instance.themeMode,
