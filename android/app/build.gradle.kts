@@ -59,3 +59,8 @@ android {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    // 睡眠录音：MediaSessionCompat 与 MediaStyle 通知（androidx.media）
+    implementation("androidx.media:media:1.7.0")
+}

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 睡眠录音 -->
+    <string name="sleep_record_channel_name">睡眠录音</string>
+    <string name="sleep_record_channel_desc">睡眠录音进行期间的常驻通知与锁屏媒体卡片</string>
+    <string name="sleep_record_elapsed">已录 %1$s</string>
+    <string name="sleep_record_stop">停止</string>
+</resources>
