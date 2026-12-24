@@ -5,7 +5,7 @@ import 'package:imh/database/database_helper.dart';
 import 'package:imh/database/models/sleep_record.dart';
 import 'package:imh/database/models/sleep_segment.dart';
 import 'package:imh/repositories/sleep_record_repository.dart';
-import 'package:imh/services/sleep_audio/sleep_audio_manager.dart';
+import 'package:imh/services/sleep_audio/sleep_audio_delete_manager.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 /// 睡眠录音删除编排单元测试。
@@ -22,14 +22,14 @@ void main() {
 
   late Directory tempRoot;
   late SleepRecordRepository repo;
-  late SleepAudioManager manager;
+  late SleepAudioDeleteManager manager;
 
   setUp(() async {
     tempRoot = await Directory.systemTemp.createTemp(
       'imh-sleep-audio-manager-test',
     );
     repo = SleepRecordRepository();
-    manager = SleepAudioManager(
+    manager = SleepAudioDeleteManager(
       resolveRoot: () async => tempRoot.path,
       repository: repo,
     );
@@ -150,7 +150,7 @@ void main() {
     test('文件删除失败时异常上抛，分段行与聚合保持不变', () async {
       final record = await createFinishedRecordWithTwoSegments();
       final segments = await repo.getSegments(record.id!);
-      final failingManager = SleepAudioManager(
+      final failingManager = SleepAudioDeleteManager(
         resolveRoot: () async => tempRoot.path,
         repository: repo,
         deleteFile: (_) =>
@@ -239,7 +239,7 @@ void main() {
       final record = await createFinishedRecordWithTwoSegments();
       final segments = await repo.getSegments(record.id!);
       var calls = 0;
-      final failingManager = SleepAudioManager(
+      final failingManager = SleepAudioDeleteManager(
         resolveRoot: () async => tempRoot.path,
         repository: repo,
         deleteFile: (path) async {

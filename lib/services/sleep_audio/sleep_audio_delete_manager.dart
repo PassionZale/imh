@@ -24,8 +24,8 @@ Future<void> _defaultDeleteFile(String absolutePath) {
 /// - 文件不存在视为已删除（可能被系统或用户提前清理），继续删行，幂等；
 /// - 其他文件删除异常向上抛出，保留行与聚合不动（可重试）；整夜删除中途
 ///   失败时已删的段文件不回滚，残留孤儿文件由启动时的孤儿清理兜底。
-class SleepAudioManager {
-  SleepAudioManager({
+class SleepAudioDeleteManager {
+  SleepAudioDeleteManager({
     Future<String> Function()? resolveRoot,
     SleepRecordRepository? repository,
     SleepAudioFileDeleter? deleteFile,
