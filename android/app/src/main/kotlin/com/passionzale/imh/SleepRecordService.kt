@@ -8,6 +8,8 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.os.Build
 import android.os.IBinder
 import android.support.v4.media.MediaMetadataCompat
@@ -23,7 +25,7 @@ import java.util.Locale
  * 职责仅两项，不访问麦克风：
  * 1. 以 mic 型前台服务保活进程，锁屏息屏后录音持续不中断
  * 2. 承载 MediaStyle 常驻通知与锁屏媒体卡片（标题「睡眠录音中」、
- *    进度条映射已录时长、自带「停止」action）
+ *    已录时长实时刷新、控制键经 MediaSession 回调走「停止」链路）
  *
  * 录音本体在 Flutter 层（record 包）。与 Dart 侧经
  * [SleepRecordMethodChannel] 双向通信：Dart 启动/停止本服务并每秒
@@ -32,6 +34,8 @@ import java.util.Locale
 class SleepRecordService : Service() {
 
     private var mediaSession: MediaSessionCompat? = null
+
+    private var cachedAppIconBitmap: Bitmap? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -73,16 +77,41 @@ class SleepRecordService : Service() {
     /** 创建锁屏媒体卡片所用的 MediaSession；本场景无真实播放，仅承载状态与元数据 */
     private fun createMediaSession() {
         if (mediaSession != null) return
-        mediaSession = MediaSessionCompat(this, SESSION_TAG).apply { isActive = true }
+        mediaSession = MediaSessionCompat(this, SESSION_TAG).apply {
+            // 锁屏媒体卡片（Android 13+ 由系统按 PlaybackState actions 渲染）的
+            // 控制键点击经回调回到与常驻通知一致的停止链路
+            setCallback(
+                object : MediaSessionCompat.Callback() {
+                    override fun onStop() = requestStopFromCard()
+                    override fun onPause() = requestStopFromCard()
+                    override fun onPlay() = Unit // 已在录音，无「播放」语义
+                },
+            )
+            isActive = true
+        }
     }
 
-    /** 刷新媒体会话状态：进度条映射已录时长，1x 速率交由系统按位推移 */
+    private fun requestStopFromCard() {
+        SleepRecordMethodChannel.notifyStopRequested { stopSelfAndCleanUp() }
+    }
+
+    /**
+     * 刷新媒体会话状态。
+     *
+     * - speed 固定 0f：已录时长由 Dart 每秒上报推进（position 真实更新），
+     *   避免 ROM 对「播放中 + 1x」渲染封面旋转等播放歧义动画
+     * - 不设 duration：录音没有预设总长，置空可避免系统渲染假的满刻度
+     * - 封面填 App 图标：无封面时部分 ROM 折叠态回退渲染、展开态直接丢失
+     * - actions 带 PLAY_PAUSE：部分 ROM 对只含 ACTION_STOP 的会话不渲染任何控制键
+     */
     private fun updatePlaybackState(elapsedSeconds: Int) {
         val session = mediaSession ?: return
         session.setPlaybackState(
             PlaybackStateCompat.Builder()
-                .setActions(PlaybackStateCompat.ACTION_STOP)
-                .setState(PlaybackStateCompat.STATE_PLAYING, elapsedSeconds * 1000L, 1f)
+                .setActions(
+                    PlaybackStateCompat.ACTION_STOP or PlaybackStateCompat.ACTION_PLAY_PAUSE,
+                )
+                .setState(PlaybackStateCompat.STATE_PLAYING, elapsedSeconds * 1000L, 0f)
                 .build(),
         )
         session.setMetadata(
@@ -95,9 +124,25 @@ class SleepRecordService : Service() {
                     MediaMetadataCompat.METADATA_KEY_ARTIST,
                     getString(R.string.sleep_record_elapsed, formatElapsed(elapsedSeconds)),
                 )
-                .putLong(MediaMetadataCompat.METADATA_KEY_DURATION, NOMINAL_NIGHT_MS)
+                .putBitmap(MediaMetadataCompat.METADATA_KEY_ALBUM_ART, appIconBitmap())
                 .build(),
         )
+    }
+
+    /** App 启动图标转 bitmap 作为媒体封面（解码一次后复用） */
+    private fun appIconBitmap(): Bitmap {
+        cachedAppIconBitmap?.let { return it }
+        val drawable = getDrawable(R.mipmap.ic_launcher)
+        if (drawable == null) {
+            return Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
+        }
+        val width = drawable.intrinsicWidth.coerceAtLeast(1)
+        val height = drawable.intrinsicHeight.coerceAtLeast(1)
+        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        drawable.setBounds(0, 0, width, height)
+        drawable.draw(Canvas(bitmap))
+        cachedAppIconBitmap = bitmap
+        return bitmap
     }
 
     private fun buildNotification(elapsedSeconds: Int): Notification {
@@ -119,7 +164,6 @@ class SleepRecordService : Service() {
             .setSmallIcon(R.mipmap.ic_launcher)
             .setContentTitle(getString(R.string.sleep_record_notification_title))
             .setContentText(getString(R.string.sleep_record_elapsed, formatElapsed(elapsedSeconds)))
-            .setProgress((NOMINAL_NIGHT_MS / 1000L).toInt(), elapsedSeconds, false)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setContentIntent(openPagePendingIntent)
@@ -196,9 +240,6 @@ class SleepRecordService : Service() {
         // 与现有常驻签到通知 serviceId=256 错开
         private const val NOTIFICATION_ID = 257
         private const val SESSION_TAG = "sleep_record"
-
-        // 进度条映射基准：一夜约 8 小时（spec 的整夜时长口径）
-        private const val NOMINAL_NIGHT_MS = 8L * 60 * 60 * 1000
 
         private const val ACTION_START = "com.passionzale.imh.sleep_record.START"
         private const val ACTION_UPDATE = "com.passionzale.imh.sleep_record.UPDATE"
