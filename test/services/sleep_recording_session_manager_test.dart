@@ -31,6 +31,7 @@ void main() {
   late _CapturingTimers timers;
   late DateTime current;
   late SleepRecordingSessionManager manager;
+  late List<SleepRecordingFailure> failures;
 
   setUp(() async {
     tempRoot = await Directory.systemTemp.createTemp('imh-sleep-session-test');
@@ -44,6 +45,8 @@ void main() {
       clock: () => current,
       scheduleTimer: timers.schedule,
     );
+    failures = [];
+    manager.onAbnormalFinish = failures.add;
   });
 
   tearDown(() async {
@@ -358,6 +361,204 @@ void main() {
       final recovered = await manager.recoverInterruptedSessions();
       expect(recovered, 0);
     });
+
+    test('崩溃现场端到端：收尾后 getAll 返回已完成记录，各分段行与磁盘文件一致', () async {
+      final t0 = DateTime(2026, 12, 23, 23, 0);
+      final record = await seedOpenSession(
+        audioDir: 'sleep_audio/20261223_2300',
+        startedAt: t0,
+      );
+      await seedClosedSegment(
+        recordId: record.id!,
+        audioDir: 'sleep_audio/20261223_2300',
+        seq: 0,
+        startedAt: t0,
+        bytes: 4096,
+        durationSeconds: 900,
+      );
+      // 崩溃时 seg_001 正在录制，进程被杀后留下未关闭的部分文件
+      File('${tempRoot.path}/sleep_audio/20261223_2300/seg_001.m4a')
+        ..parent.createSync(recursive: true)
+        ..writeAsBytesSync(List.filled(12000, 0xEF));
+
+      expect(await manager.recoverInterruptedSessions(), 1);
+
+      // 列表可见：getAll 返回唯一的已完成记录，聚合正确
+      final stored = await repository.getAll();
+      expect(stored, hasLength(1));
+      final finished = stored.first;
+      expect(finished.id, record.id);
+      expect(finished.endedAt, isNotNull);
+      expect(finished.segmentCount, 2);
+      expect(finished.totalSizeBytes, 4096 + 12000);
+      expect(finished.durationSeconds, 900 + 3);
+
+      // 已落盘段可回放的数据前提：每个分段行对应的文件都在磁盘上且大小一致
+      final segments = await repository.getSegments(record.id!);
+      expect(segments, hasLength(2));
+      for (final segment in segments) {
+        final file = File('${tempRoot.path}/${segment.filePath}');
+        expect(file.existsSync(), isTrue, reason: '${segment.filePath} 缺失');
+        expect(file.lengthSync(), segment.fileSizeBytes);
+      }
+    });
+  });
+
+  group('异常收尾（磁盘写满等写失败）', () {
+    test('轮转时关闭当前段失败：失败段不补行，会话按已成功段完成，状态归位', () async {
+      final record = await manager.start();
+      gateway.stopError = Exception('模拟磁盘写满');
+
+      await fireRotation(current.add(const Duration(minutes: 15)));
+
+      expect(manager.isRecording, isFalse);
+
+      // 失败段文件缺失：不补行；记录按已成功段（无）完成
+      final stored = await repository.getAll();
+      final updated = stored.firstWhere((r) => r.id == record.id);
+      expect(updated.endedAt, isNotNull);
+      expect(updated.segmentCount, 0);
+      expect(updated.totalSizeBytes, 0);
+      expect(updated.durationSeconds, 0);
+
+      // 异常收尾经回调上报：原始错误与收尾完成的记录
+      expect(failures, hasLength(1));
+      expect(failures.first.cause, same(gateway.stopError));
+      expect(failures.first.record?.id, record.id);
+    });
+
+    test('轮转时关闭失败但磁盘上有部分内容：收编失败段，时长按时钟差', () async {
+      final record = await manager.start();
+      final startedAtMs = current.millisecondsSinceEpoch;
+      gateway.stopError = Exception('模拟磁盘写满');
+      gateway.partialBytesBeforeStopError = 2048;
+
+      await fireRotation(current.add(const Duration(minutes: 15)));
+
+      expect(manager.isRecording, isFalse);
+
+      final segments = await repository.getSegments(record.id!);
+      expect(segments, hasLength(1));
+      expect(segments.first.seq, 0);
+      expect(segments.first.filePath, 'sleep_audio/20261223_2300/seg_000.m4a');
+      expect(segments.first.fileSizeBytes, 2048);
+      expect(segments.first.durationSeconds, 900);
+      expect(segments.first.startedAt, startedAtMs);
+
+      final stored = await repository.getAll();
+      final updated = stored.firstWhere((r) => r.id == record.id);
+      expect(updated.endedAt, isNotNull);
+      expect(updated.segmentCount, 1);
+      expect(updated.totalSizeBytes, 2048);
+      expect(updated.durationSeconds, 900);
+    });
+
+    test('轮转时开启下一段失败：当前段保留，不再调度新的轮转定时器', () async {
+      final record = await manager.start();
+      expect(timers.scheduleCount, 1);
+      gateway.startError = Exception('模拟磁盘写满');
+
+      await fireRotation(current.add(const Duration(minutes: 15)));
+
+      expect(manager.isRecording, isFalse);
+
+      // 当前段在失败前已成功关闭并补行
+      final segments = await repository.getSegments(record.id!);
+      expect(segments, hasLength(1));
+      expect(segments.first.filePath, 'sleep_audio/20261223_2300/seg_000.m4a');
+
+      final stored = await repository.getAll();
+      final updated = stored.firstWhere((r) => r.id == record.id);
+      expect(updated.endedAt, isNotNull);
+      expect(updated.segmentCount, 1);
+
+      // 异常收尾后不再调度新的轮转定时器
+      expect(timers.scheduleCount, 1);
+      expect(failures, hasLength(1));
+      expect(failures.first.cause, same(gateway.startError));
+    });
+
+    test('stop 时关闭当前段失败：返回收尾记录而不抛出，失败段按时钟差收编', () async {
+      final record = await manager.start();
+      gateway.stopError = Exception('模拟磁盘写满');
+      gateway.partialBytesBeforeStopError = 3000;
+      current = current.add(const Duration(minutes: 5));
+
+      final finished = await manager.stop();
+
+      expect(manager.isRecording, isFalse);
+      expect(finished.id, record.id);
+      expect(finished.endedAt, current.millisecondsSinceEpoch);
+      expect(finished.segmentCount, 1);
+      expect(finished.totalSizeBytes, 3000);
+      expect(finished.durationSeconds, 300);
+
+      final segments = await repository.getSegments(record.id!);
+      expect(segments, hasLength(1));
+      expect(segments.first.fileSizeBytes, 3000);
+      expect(failures, hasLength(1));
+    });
+
+    test('轮转失败且收尾落库也失败：记录保持未完成待下次启动恢复，状态归位', () async {
+      final stubRepository = _RepositoryStub(repository);
+      final failingManager = SleepRecordingSessionManager(
+        gateway: gateway,
+        resolveRoot: () async => tempRoot.path,
+        repository: stubRepository,
+        clock: () => current,
+        scheduleTimer: timers.schedule,
+      );
+      failingManager.onAbnormalFinish = failures.add;
+      final record = await failingManager.start();
+      gateway.stopError = Exception('模拟磁盘写满');
+      stubRepository.finishSessionError = Exception('模拟数据库写入失败');
+
+      await fireRotation(current.add(const Duration(minutes: 15)));
+
+      expect(failingManager.isRecording, isFalse);
+      expect(failures, hasLength(1));
+      expect(failures.first.record, isNull);
+
+      // 残留行仍为录音中：交由下次启动的恢复收尾兜底
+      final stored = await repository.getAll();
+      final updated = stored.firstWhere((r) => r.id == record.id);
+      expect(updated.endedAt, isNull);
+
+      // 下次启动（新的 manager，落库恢复正常）能收尾该残留会话
+      final recoveryManager = SleepRecordingSessionManager(
+        gateway: gateway,
+        resolveRoot: () async => tempRoot.path,
+        repository: repository,
+        clock: () => current,
+        scheduleTimer: timers.schedule,
+      );
+      expect(await recoveryManager.recoverInterruptedSessions(), 1);
+
+      final healed = await repository.getAll();
+      expect(healed.firstWhere((r) => r.id == record.id).endedAt, isNotNull);
+    });
+
+    test('stop 失败且收尾落库也失败：原样抛出原始错误', () async {
+      final stubRepository = _RepositoryStub(repository);
+      final failingManager = SleepRecordingSessionManager(
+        gateway: gateway,
+        resolveRoot: () async => tempRoot.path,
+        repository: stubRepository,
+        clock: () => current,
+        scheduleTimer: timers.schedule,
+      );
+      failingManager.onAbnormalFinish = failures.add;
+      await failingManager.start();
+      final stopError = Exception('模拟磁盘写满');
+      gateway.stopError = stopError;
+      stubRepository.finishSessionError = Exception('模拟数据库写入失败');
+
+      await expectLater(failingManager.stop(), throwsA(same(stopError)));
+
+      expect(failingManager.isRecording, isFalse);
+      expect(failures, hasLength(1));
+      expect(failures.first.record, isNull);
+    });
   });
 
   group('跨零点录音', () {
@@ -388,6 +589,7 @@ void main() {
 
 /// fake recorder gateway：模拟真实录音的对外契约——
 /// start 记录路径；stop 后在路径上落盘出带内容的真实文件。
+/// stopError 非 null 时模拟磁盘写满等写失败，可指定抛错前已落盘的部分字节。
 class _FakeRecorderGateway implements SleepAudioRecorderGateway {
   _FakeRecorderGateway({required int bytesPerSegmentFile})
     : _bytesPerSegmentFile = bytesPerSegmentFile;
@@ -396,6 +598,8 @@ class _FakeRecorderGateway implements SleepAudioRecorderGateway {
   final List<String> startCalls = [];
   int stopCalls = 0;
   Object? startError;
+  Object? stopError;
+  int partialBytesBeforeStopError = 0;
   String? _activePath;
 
   @override
@@ -413,6 +617,14 @@ class _FakeRecorderGateway implements SleepAudioRecorderGateway {
 
   @override
   Future<void> stop() async {
+    if (stopError != null) {
+      if (partialBytesBeforeStopError > 0 && _activePath != null) {
+        File(
+          _activePath!,
+        ).writeAsBytesSync(List.filled(partialBytesBeforeStopError, 0x5A));
+      }
+      throw stopError!;
+    }
     if (_activePath == null) throw StateError('gateway: 当前没有正在进行的录音');
     File(
       _activePath!,
@@ -429,12 +641,52 @@ class _FakeRecorderGateway implements SleepAudioRecorderGateway {
 class _CapturingTimers {
   Duration? scheduledDuration;
   Future<void> Function()? tick;
+  int scheduleCount = 0;
 
   Timer schedule(Duration duration, Future<void> Function() onTick) {
     scheduledDuration = duration;
     tick = onTick;
+    scheduleCount++;
     return _NoOpTimer();
   }
+}
+
+/// repository 桩：可注入 finishSession 失败（模拟收尾落库失败），其余委托真实 repository
+class _RepositoryStub implements SleepRecordRepository {
+  _RepositoryStub(this._delegate);
+
+  final SleepRecordRepository _delegate;
+  Object? finishSessionError;
+
+  @override
+  Future<SleepRecord> create(SleepRecord record) => _delegate.create(record);
+
+  @override
+  Future<SleepSegment> addSegment(SleepSegment segment) =>
+      _delegate.addSegment(segment);
+
+  @override
+  Future<SleepRecord?> finishSession(
+    int recordId, {
+    required int endedAt,
+  }) async {
+    if (finishSessionError != null) throw finishSessionError!;
+    return _delegate.finishSession(recordId, endedAt: endedAt);
+  }
+
+  @override
+  Future<List<SleepSegment>> getSegments(int recordId) =>
+      _delegate.getSegments(recordId);
+
+  @override
+  Future<List<SleepRecord>> getAll() => _delegate.getAll();
+
+  @override
+  Future<void> deleteSegment(int segmentId) =>
+      _delegate.deleteSegment(segmentId);
+
+  @override
+  Future<void> deleteRecord(int recordId) => _delegate.deleteRecord(recordId);
 }
 
 class _NoOpTimer implements Timer {

@@ -5,13 +5,14 @@ import 'package:imh/components/empty/empty.dart';
 import 'package:imh/database/models/sleep_record.dart';
 import 'package:imh/repositories/sleep_record_repository.dart';
 import 'package:imh/services/sleep_audio/sleep_audio_service.dart';
+import 'package:imh/services/sleep_audio/sleep_recording_session_manager.dart';
 import 'package:imh/theme/app_theme.dart';
 
 /// 睡眠录音记录列表页：设置页入口进入的第一站。
 ///
 /// 顶部为录音控制卡片（空闲态「开始录音」/ 录音中态「已录时长 + 停止」），
 /// 下方为按夜记录列表，区分「录音中」与「已完成」两种状态；
-/// 无记录时展示空状态。
+/// 无记录时展示空状态。录音写失败（磁盘写满等）被异常收尾时弹出明确提示。
 class SleepRecordListPage extends StatefulWidget {
   const SleepRecordListPage({super.key});
 
@@ -26,6 +27,11 @@ class _SleepRecordListPageState extends State<SleepRecordListPage> {
   bool _starting = false;
   Timer? _elapsedTimer;
 
+  /// 停止操作进行中：此期间的异常收尾交给 [_stopRecording] 统一提示，
+  /// 避免与「录音已保存」重复弹出
+  bool _stopInFlight = false;
+  SleepRecordingFailure? _stopFailure;
+
   @override
   void initState() {
     super.initState();
@@ -34,6 +40,10 @@ class _SleepRecordListPageState extends State<SleepRecordListPage> {
     if (SleepAudioService.instance.isRecording) {
       _startElapsedTimer();
     }
+    // 启动收尾或轮转失败可能先于本页产生待提示的异常收尾状态
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _showPendingWriteFailure();
+    });
   }
 
   @override
@@ -55,6 +65,9 @@ class _SleepRecordListPageState extends State<SleepRecordListPage> {
 
   void _onRecordingStateChanged() {
     if (!mounted) return;
+    _showPendingWriteFailure();
+    // 启动收尾完成后记录可能已变化（如残留会话被收尾），刷新列表
+    _loadRecords();
     setState(() {});
     if (SleepAudioService.instance.isRecording) {
       _startElapsedTimer();
@@ -62,6 +75,28 @@ class _SleepRecordListPageState extends State<SleepRecordListPage> {
       _elapsedTimer?.cancel();
       _elapsedTimer = null;
     }
+  }
+
+  /// 处理并提示待展示的录音异常收尾（展示后即清除服务侧状态）
+  void _showPendingWriteFailure() {
+    final failure = SleepAudioService.instance.lastWriteFailure;
+    if (failure == null) return;
+    SleepAudioService.instance.consumeWriteFailure();
+    if (_stopInFlight) {
+      _stopFailure = failure;
+      return;
+    }
+    _showSnackBar(_writeFailureMessage(failure));
+    _loadRecords();
+  }
+
+  /// 异常收尾提示文案：区分「已保住部分内容」与「本次记录未能保存」
+  String _writeFailureMessage(SleepRecordingFailure failure) {
+    final record = failure.record;
+    if (record == null) {
+      return '录音写入失败，未能保存本次记录，将在下次启动时自动恢复';
+    }
+    return '存储写入异常，已停止录音并保存已录内容（${record.segmentCount} 段）';
   }
 
   /// 录音中每秒刷新已录时长显示
@@ -113,15 +148,27 @@ class _SleepRecordListPageState extends State<SleepRecordListPage> {
   }
 
   Future<void> _stopRecording() async {
+    _stopInFlight = true;
+    _stopFailure = null;
     try {
       await SleepAudioService.instance.stop();
       await _loadRecords();
-      _showSnackBar('录音已保存');
+      // 收尾最后一段写失败（磁盘写满等）时，service 已把会话异常收尾，
+      // 这里给出与正常保存区分的明确提示
+      final failure = _stopFailure;
+      if (failure != null) {
+        _showSnackBar(_writeFailureMessage(failure));
+      } else {
+        _showSnackBar('录音已保存');
+      }
     } on StateError {
       // 未在录音：以当前落库状态为准刷新
       await _loadRecords();
     } catch (_) {
       _showSnackBar('停止录音失败，请重试');
+    } finally {
+      _stopInFlight = false;
+      _stopFailure = null;
     }
   }
 
