@@ -3,6 +3,9 @@
     <!-- Required for installing APK updates -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
+    <!-- 睡眠录音：录制音频需要麦克风运行时权限 -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
     <!-- Required for foreground service -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />

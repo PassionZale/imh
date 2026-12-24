@@ -13,6 +13,7 @@ import 'package:imh/pages/check_in/check_in_task_list_page.dart';
 import 'package:imh/pages/car/car_list_page.dart';
 import 'package:imh/pages/settings/data_import/data_import_page.dart';
 import 'package:imh/pages/settings/env_settings_page.dart';
+import 'package:imh/pages/settings/sleep_audio/sleep_record_list_page.dart';
 import 'package:imh/pages/settings/version_update_page.dart';
 
 class SettingPage extends StatefulWidget {
@@ -90,6 +91,12 @@ class _SettingPageState extends State<SettingPage> {
     Navigator.of(
       context,
     ).push(AppPageRoute(builder: (_) => const CarListPage()));
+  }
+
+  void _navigateToSleepAudio() {
+    Navigator.of(
+      context,
+    ).push(AppPageRoute(builder: (_) => const SleepRecordListPage()));
   }
 
   void _navigateToDataImport() {
@@ -241,6 +248,14 @@ class _SettingPageState extends State<SettingPage> {
                           title: const Text('我的车辆'),
                           trailing: const Icon(Icons.chevron_right),
                           onTap: _navigateToCars,
+                        ),
+                        const Divider(height: 1),
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: const Icon(Icons.mic_outlined),
+                          title: const Text('睡眠录音'),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: _navigateToSleepAudio,
                         ),
                         const Divider(height: 1),
                         ListTile(
