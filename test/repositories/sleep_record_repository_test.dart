@@ -98,6 +98,27 @@ void main() {
     });
   });
 
+  group('getById 按主键查单条', () {
+    test('存在的 id 返回对应记录，字段完整', () async {
+      final created = await repo.create(
+        record(date: '2026-12-22', startedAt: 111),
+      );
+
+      final fetched = await repo.getById(created.id!);
+
+      expect(fetched, isNotNull);
+      expect(fetched!.id, created.id);
+      expect(fetched.date, '2026-12-22');
+      expect(fetched.startedAt, 111);
+      expect(fetched.endedAt, isNull);
+      expect(fetched.audioDir, 'sleep_audio/20261223_2300');
+    });
+
+    test('不存在的 id 返回 null', () async {
+      expect(await repo.getById(9999), isNull);
+    });
+  });
+
   group('addSegment 追加分段', () {
     test('分段落库返回带 id，getSegments 按 seq ASC 读出', () async {
       final created = await repo.create(record());

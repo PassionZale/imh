@@ -682,6 +682,9 @@ class _RepositoryStub implements SleepRecordRepository {
   Future<List<SleepRecord>> getAll() => _delegate.getAll();
 
   @override
+  Future<SleepRecord?> getById(int id) => _delegate.getById(id);
+
+  @override
   Future<void> deleteSegment(int segmentId) =>
       _delegate.deleteSegment(segmentId);
 

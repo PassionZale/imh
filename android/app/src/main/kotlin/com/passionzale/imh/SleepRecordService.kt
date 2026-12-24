@@ -87,7 +87,10 @@ class SleepRecordService : Service() {
         )
         session.setMetadata(
             MediaMetadataCompat.Builder()
-                .putString(MediaMetadataCompat.METADATA_KEY_TITLE, NOTIFICATION_TITLE)
+                .putString(
+                    MediaMetadataCompat.METADATA_KEY_TITLE,
+                    getString(R.string.sleep_record_notification_title),
+                )
                 .putString(
                     MediaMetadataCompat.METADATA_KEY_ARTIST,
                     getString(R.string.sleep_record_elapsed, formatElapsed(elapsedSeconds)),
@@ -114,7 +117,7 @@ class SleepRecordService : Service() {
         )
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.mipmap.ic_launcher)
-            .setContentTitle(NOTIFICATION_TITLE)
+            .setContentTitle(getString(R.string.sleep_record_notification_title))
             .setContentText(getString(R.string.sleep_record_elapsed, formatElapsed(elapsedSeconds)))
             .setProgress((NOMINAL_NIGHT_MS / 1000L).toInt(), elapsedSeconds, false)
             .setOngoing(true)
@@ -140,7 +143,11 @@ class SleepRecordService : Service() {
         val manager = notificationManager()
         if (manager.getNotificationChannel(CHANNEL_ID) != null) return
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL_ID, CHANNEL_NAME, NotificationManager.IMPORTANCE_LOW).apply {
+            NotificationChannel(
+                CHANNEL_ID,
+                getString(R.string.sleep_record_channel_name),
+                NotificationManager.IMPORTANCE_LOW,
+            ).apply {
                 description = getString(R.string.sleep_record_channel_desc)
             },
         )
@@ -186,11 +193,9 @@ class SleepRecordService : Service() {
 
     companion object {
         private const val CHANNEL_ID = "imh_sleep_record"
-        private const val CHANNEL_NAME = "睡眠录音"
         // 与现有常驻签到通知 serviceId=256 错开
         private const val NOTIFICATION_ID = 257
         private const val SESSION_TAG = "sleep_record"
-        private const val NOTIFICATION_TITLE = "睡眠录音中"
 
         // 进度条映射基准：一夜约 8 小时（spec 的整夜时长口径）
         private const val NOMINAL_NIGHT_MS = 8L * 60 * 60 * 1000

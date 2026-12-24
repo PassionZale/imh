@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:imh/database/models/sleep_record.dart';
 import 'package:imh/database/models/sleep_segment.dart';
 import 'package:imh/repositories/sleep_record_repository.dart';
+import 'package:imh/services/sleep_audio/sleep_audio_paths.dart';
 import 'package:imh/services/sleep_audio/sleep_audio_storage.dart';
 import 'package:imh/services/sleep_audio/sleep_recorder_gateway.dart';
 
@@ -98,11 +99,13 @@ class SleepRecordingSessionManager {
     final startedAt = _clock();
     final root = await _resolveRoot();
     final relativeDir = '$sleepAudioRootDirName/${_dirStamp(startedAt)}';
-    Directory(_join(root, relativeDir)).createSync(recursive: true);
+    Directory(
+      joinSleepAudioPath(root, relativeDir),
+    ).createSync(recursive: true);
 
     const firstSeq = 0;
     final relativePath = '$relativeDir/seg_${_seqName(firstSeq)}.m4a';
-    await _gateway.start(_join(root, relativePath));
+    await _gateway.start(joinSleepAudioPath(root, relativePath));
 
     final record = await _repository.create(
       SleepRecord(
@@ -175,7 +178,9 @@ class SleepRecordingSessionManager {
       final segments = await _repository.getSegments(record.id!);
       final nextSeq = segments.length;
       final relativePath = '${record.audioDir}/seg_${_seqName(nextSeq)}.m4a';
-      final fileSizeBytes = _fileSizeOrNull(_join(root, relativePath));
+      final fileSizeBytes = _fileSizeOrNull(
+        joinSleepAudioPath(root, relativePath),
+      );
 
       // 段起始时间按既有分段时长累加推算（正常录音时各段首尾相接）
       final priorDurationSeconds = segments.fold<int>(
@@ -218,7 +223,7 @@ class SleepRecordingSessionManager {
       _segmentSeq += 1;
       _segmentStartedAt = _clock();
       _currentRelativePath = '$_relativeDir/seg_${_seqName(_segmentSeq)}.m4a';
-      await _gateway.start(_join(_rootPath, _currentRelativePath));
+      await _gateway.start(joinSleepAudioPath(_rootPath, _currentRelativePath));
       _rotationTimer = _scheduleTimer(_segmentDuration, _rotate);
     } catch (error) {
       await _abandonAndFinish(error);
@@ -270,7 +275,7 @@ class SleepRecordingSessionManager {
     if (alreadySaved) return;
 
     final fileSizeBytes = _fileSizeOrNull(
-      _join(_rootPath, _currentRelativePath),
+      joinSleepAudioPath(_rootPath, _currentRelativePath),
     );
     if (fileSizeBytes == null || fileSizeBytes <= 0) return;
 
@@ -309,7 +314,9 @@ class SleepRecordingSessionManager {
         sleepRecordId: _recordId!,
         seq: _segmentSeq,
         filePath: _currentRelativePath,
-        fileSizeBytes: _fileSizeOrNull(_join(_rootPath, _currentRelativePath)),
+        fileSizeBytes: _fileSizeOrNull(
+          joinSleepAudioPath(_rootPath, _currentRelativePath),
+        ),
         durationSeconds: closedAt.difference(_segmentStartedAt).inSeconds,
         startedAt: _segmentStartedAt.millisecondsSinceEpoch,
         createdAt: closedAt.millisecondsSinceEpoch,
@@ -324,11 +331,6 @@ class SleepRecordingSessionManager {
     } on FileSystemException {
       return null;
     }
-  }
-
-  /// 根目录与相对路径拼接为绝对路径（相对路径固定使用 / 分隔）
-  String _join(String root, String relative) {
-    return root.endsWith('/') ? '$root$relative' : '$root/$relative';
   }
 
   /// 目录名时间戳：yyyyMMdd_HHmm

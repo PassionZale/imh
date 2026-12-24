@@ -60,4 +60,26 @@ class SleepSegment {
       createdAt: map['created_at'] as int,
     );
   }
+
+  SleepSegment copyWith({
+    int? id,
+    int? sleepRecordId,
+    int? seq,
+    String? filePath,
+    int? fileSizeBytes,
+    int? durationSeconds,
+    int? startedAt,
+    int? createdAt,
+  }) {
+    return SleepSegment(
+      id: id ?? this.id,
+      sleepRecordId: sleepRecordId ?? this.sleepRecordId,
+      seq: seq ?? this.seq,
+      filePath: filePath ?? this.filePath,
+      fileSizeBytes: fileSizeBytes ?? this.fileSizeBytes,
+      durationSeconds: durationSeconds ?? this.durationSeconds,
+      startedAt: startedAt ?? this.startedAt,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
 }

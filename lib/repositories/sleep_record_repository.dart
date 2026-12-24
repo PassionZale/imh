@@ -40,16 +40,7 @@ class SleepRecordRepository {
 
     await _syncAggregates(db, segment.sleepRecordId);
 
-    return SleepSegment(
-      id: id,
-      sleepRecordId: segment.sleepRecordId,
-      seq: segment.seq,
-      filePath: segment.filePath,
-      fileSizeBytes: segment.fileSizeBytes,
-      durationSeconds: segment.durationSeconds,
-      startedAt: segment.startedAt,
-      createdAt: segment.createdAt,
-    );
+    return segment.copyWith(id: id);
   }
 
   /// 完成会话：写入结束时间，并按分段行聚合总时长、分段数与总大小。
@@ -134,6 +125,19 @@ class SleepRecordRepository {
       where: 'id = ?',
       whereArgs: [recordId],
     );
+  }
+
+  /// 按主键查单条夜间记录，不存在时返回 null
+  Future<SleepRecord?> getById(int id) async {
+    final db = await DatabaseHelper.instance.db;
+    final maps = await db.query(
+      'sleep_record',
+      where: 'id = ?',
+      whereArgs: [id],
+      limit: 1,
+    );
+    if (maps.isEmpty) return null;
+    return SleepRecord.fromMap(maps.first);
   }
 
   /// 按就寝日期倒序列出全部夜间记录（同一日期按开始时间倒序）

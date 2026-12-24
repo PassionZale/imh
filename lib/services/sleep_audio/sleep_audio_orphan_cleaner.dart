@@ -1,5 +1,6 @@
 import 'package:imh/repositories/sleep_record_repository.dart';
 import 'package:imh/services/sleep_audio/sleep_audio_directory_store.dart';
+import 'package:imh/services/sleep_audio/sleep_audio_paths.dart';
 import 'package:imh/services/sleep_audio/sleep_audio_storage.dart';
 
 /// 睡眠录音孤儿音频目录清理：App 启动时扫描音频根目录下的会话目录，
@@ -25,9 +26,7 @@ class SleepAudioOrphanCleaner {
   /// 返回删除的目录数。
   Future<int> cleanOrphanDirectories() async {
     final root = await _resolveRoot();
-    final baseDir = root.endsWith('/')
-        ? '$root$sleepAudioRootDirName'
-        : '$root/$sleepAudioRootDirName';
+    final baseDir = joinSleepAudioPath(root, sleepAudioRootDirName);
 
     final records = await _repository.getAll();
     final referencedDirs = records.map((record) => record.audioDir).toSet();
