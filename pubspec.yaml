@@ -55,6 +55,9 @@ dependencies:
   # 睡眠录音（7.x 要求 Dart >=3.12，项目 SDK ^3.11.4，故精确 pin 6.2.1）
   record: 6.2.1
 
+  # 睡眠录音回放（本地文件播放，SDK ^3.6.0 与项目兼容，精确 pin 0.10.6）
+  just_audio: 0.10.6
+
   # File picker
 
   # Foreground service
