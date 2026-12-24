@@ -62,7 +62,6 @@ lib/
 │   ├── version_update_service.dart # GitHub release check & APK download
 │   └── image_service.dart         # Image picking utilities
 └── theme/
-    ├── app_colors.dart    # Centralized color definitions
     └── app_theme.dart     # Light/Dark ThemeData with MD3
 ```
 
@@ -70,7 +69,7 @@ lib/
 
 - **Services** are singletons with `init()` called in `main()`, accessed via `Service.instance`
 - **Repositories** handle all SQL; pages never write raw queries
-- **Theme**: All colors go through `app_colors.dart`; use `AppTheme.lightTheme` / `AppTheme.darkTheme`
+- **Theme**: Colors come from `Theme.of(context).colorScheme`; use `AppTheme.lightTheme` / `AppTheme.darkTheme`
 - **File naming**: `snake_case.dart` for files, `PascalCase` for classes
 - **Dart SDK**: `^3.11.4` with null safety
 - **Linting**: `package:flutter_lints/flutter.yaml` (Flutter recommended rules)
