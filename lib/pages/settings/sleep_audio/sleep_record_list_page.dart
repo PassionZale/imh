@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:imh/components/empty/empty.dart';
 import 'package:imh/database/models/sleep_record.dart';
+import 'package:imh/pages/settings/sleep_audio/sleep_record_detail_page.dart';
 import 'package:imh/repositories/sleep_record_repository.dart';
 import 'package:imh/services/sleep_audio/sleep_audio_service.dart';
+import 'package:imh/theme/app_page_route.dart';
 import 'package:imh/theme/app_theme.dart';
 
 /// 睡眠录音记录列表页：设置页入口进入的第一站。
@@ -51,6 +53,14 @@ class _SleepRecordListPageState extends State<SleepRecordListPage> {
         _loading = false;
       });
     }
+  }
+
+  /// 进入某夜详情；返回列表时刷新（详情页可能删除过记录或分段）
+  Future<void> _openDetail(SleepRecord record) async {
+    await Navigator.of(context).push(
+      AppPageRoute(builder: (_) => SleepRecordDetailPage(recordId: record.id!)),
+    );
+    await _loadRecords();
   }
 
   void _onRecordingStateChanged() {
@@ -212,6 +222,7 @@ class _SleepRecordListPageState extends State<SleepRecordListPage> {
                       child: _SleepRecordCard(
                         record: record,
                         live: record.id == ongoing?.id,
+                        onTap: () => _openDetail(record),
                       ),
                     ),
                   ),
@@ -428,11 +439,17 @@ class _PulsingDotState extends State<_PulsingDot>
 
 /// 单夜记录卡片：就寝日期 + 状态徽章 + 时长/大小/段数统计行。
 /// [live] 为 true 时是正在进行的录音，时长用当前时间实时推算。
+/// 点击进入该夜详情页。
 class _SleepRecordCard extends StatelessWidget {
   final SleepRecord record;
   final bool live;
+  final VoidCallback? onTap;
 
-  const _SleepRecordCard({required this.record, required this.live});
+  const _SleepRecordCard({
+    required this.record,
+    required this.live,
+    this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -444,7 +461,7 @@ class _SleepRecordCard extends StatelessWidget {
         ? _formatElapsed(record.startedAt, DateTime.now())
         : _formatDurationSeconds(record.durationSeconds ?? 0);
 
-    return Container(
+    final card = Container(
       padding: EdgeInsets.all(AppTheme.spacing.md),
       decoration: AppTheme.cardDecoration(context),
       child: Column(
@@ -480,6 +497,13 @@ class _SleepRecordCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+
+    if (onTap == null) return card;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(AppTheme.radius.md),
+      child: card,
     );
   }
 }
