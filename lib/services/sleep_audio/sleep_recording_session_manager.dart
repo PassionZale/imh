@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:imh/database/models/sleep_record.dart';
 import 'package:imh/database/models/sleep_segment.dart';
 import 'package:imh/repositories/sleep_record_repository.dart';
+import 'package:imh/services/sleep_audio/sleep_audio_storage.dart';
 import 'package:imh/services/sleep_audio/sleep_recorder_gateway.dart';
 
 /// 会话管理器使用的时钟：返回当前时间。
@@ -14,6 +15,20 @@ typedef SleepRecordingClock = DateTime Function();
 /// 生产环境默认 dart:async [Timer]，测试注入可手动触发的定时器。
 typedef SleepRecordingTimerFactory =
     Timer Function(Duration duration, Future<void> Function() onTick);
+
+/// 录音异常收尾结果：分段轮转或停止过程中写文件失败（磁盘写满等）导致录音
+/// 被强制终止时，按「已成功段全部保留、整夜聚合成完整记录」收尾后上报。
+/// [record] 为收尾完成的夜间记录；收尾落库也失败时为 null
+/// （残留的 ended_at 为 null 行由下次启动的恢复收尾兜底）。
+class SleepRecordingFailure {
+  const SleepRecordingFailure({required this.cause, this.record});
+
+  /// 触发异常收尾的原始错误
+  final Object cause;
+
+  /// 收尾完成的夜间记录（收尾落库失败时为 null）
+  final SleepRecord? record;
+}
 
 /// 睡眠录音会话管理器。
 ///
@@ -47,9 +62,6 @@ class SleepRecordingSessionManager {
   /// 单段录音固定时长（spec：15 分钟固定轮转）
   static const Duration _segmentDuration = Duration(minutes: 15);
 
-  /// 音频相对目录的顶层目录名（数据库存相对路径，读取时拼接根目录）
-  static const String _relativeRootDirName = 'sleep_audio';
-
   /// AAC 32 kbps 单声道下的字节速率估算（32000 bit/s ÷ 8），
   /// 仅用于恢复残留会话时按实际文件大小推算分段时长。
   static const int _estimatedBytesPerSecond = 4000;
@@ -59,6 +71,10 @@ class SleepRecordingSessionManager {
   final SleepRecordRepository _repository;
   final SleepRecordingClock _clock;
   final SleepRecordingTimerFactory _scheduleTimer;
+
+  /// 录音异常收尾回调：轮转/停止失败被优雅收尾时触发（供上层暴露错误状态）。
+  /// 构造后可随时设置，便于注入的 manager 与上层服务接线。
+  void Function(SleepRecordingFailure failure)? onAbnormalFinish;
 
   bool _recording = false;
   Timer? _rotationTimer;
@@ -81,7 +97,7 @@ class SleepRecordingSessionManager {
 
     final startedAt = _clock();
     final root = await _resolveRoot();
-    final relativeDir = '$_relativeRootDirName/${_dirStamp(startedAt)}';
+    final relativeDir = '$sleepAudioRootDirName/${_dirStamp(startedAt)}';
     Directory(_join(root, relativeDir)).createSync(recursive: true);
 
     const firstSeq = 0;
@@ -112,6 +128,9 @@ class SleepRecordingSessionManager {
 
   /// 停止当前睡眠录音：收尾最后一段并按分段聚合完成整夜记录。
   /// 未在录音时调用会抛出 [StateError]。
+  /// 收尾最后一段失败（磁盘写满等写失败）时按异常收尾处理：
+  /// 返回已完成的记录（经 [onAbnormalFinish] 上报）；收尾落库也失败时
+  /// 原样抛出原始错误，残留行由下次启动的恢复收尾兜底。
   Future<SleepRecord> stop() async {
     if (!_recording) {
       throw StateError('当前没有正在进行的睡眠录音');
@@ -119,7 +138,13 @@ class SleepRecordingSessionManager {
 
     _rotationTimer?.cancel();
     _rotationTimer = null;
-    await _closeCurrentSegment();
+    try {
+      await _closeCurrentSegment();
+    } catch (error) {
+      final failure = await _abandonAndFinish(error);
+      if (failure.record == null) rethrow;
+      return failure.record!;
+    }
 
     final endedAt = _clock();
     final recordId = _recordId!;
@@ -181,17 +206,86 @@ class SleepRecordingSessionManager {
     return recovered;
   }
 
-  /// 分段轮转定时回调：结束当前段（补分段行）并开启下一段
+  /// 分段轮转定时回调：结束当前段（补分段行）并开启下一段。
+  /// 轮转过程失败（磁盘写满等写失败）时按异常收尾处理，
+  /// 不作为未处理异步错误抛出。
   Future<void> _rotate() async {
     if (!_recording) return;
 
-    await _closeCurrentSegment();
+    try {
+      await _closeCurrentSegment();
 
-    _segmentSeq += 1;
-    _segmentStartedAt = _clock();
-    _currentRelativePath = '$_relativeDir/seg_${_seqName(_segmentSeq)}.m4a';
-    await _gateway.start(_join(_rootPath, _currentRelativePath));
-    _rotationTimer = _scheduleTimer(_segmentDuration, _rotate);
+      _segmentSeq += 1;
+      _segmentStartedAt = _clock();
+      _currentRelativePath = '$_relativeDir/seg_${_seqName(_segmentSeq)}.m4a';
+      await _gateway.start(_join(_rootPath, _currentRelativePath));
+      _rotationTimer = _scheduleTimer(_segmentDuration, _rotate);
+    } catch (error) {
+      await _abandonAndFinish(error);
+    }
+  }
+
+  /// 异常收尾：录音写入失败时保留已成功的段并尽力聚合成完整记录，
+  /// 状态归位后经 [onAbnormalFinish] 上报。各步尽力而为：
+  /// 单步失败不影响后续步骤，也不产生未处理异步错误。
+  Future<SleepRecordingFailure> _abandonAndFinish(Object cause) async {
+    _rotationTimer?.cancel();
+    _rotationTimer = null;
+
+    // gateway 尽力收尾：当前段可能仍在录制；再次失败（如磁盘写满导致
+    // stop 重复失败）不影响后续收尾步骤
+    try {
+      await _gateway.stop();
+    } catch (_) {}
+
+    final recordId = _recordId;
+    SleepRecord? finished;
+    if (recordId != null) {
+      try {
+        await _salvageOpenSegment(recordId);
+      } catch (_) {}
+
+      try {
+        finished = await _repository.finishSession(
+          recordId,
+          endedAt: _clock().millisecondsSinceEpoch,
+        );
+      } catch (_) {}
+    }
+
+    _resetSessionState();
+
+    final failure = SleepRecordingFailure(cause: cause, record: finished);
+    onAbnormalFinish?.call(failure);
+    return failure;
+  }
+
+  /// 尽力收编当前打开的段：磁盘上有非空文件且尚无对应分段行时，
+  /// 按实际文件大小与时钟差补行（与残留会话恢复的收编规则保持一致）
+  Future<void> _salvageOpenSegment(int recordId) async {
+    if (_currentRelativePath.isEmpty) return;
+
+    final segments = await _repository.getSegments(recordId);
+    final alreadySaved = segments.any((segment) => segment.seq == _segmentSeq);
+    if (alreadySaved) return;
+
+    final fileSizeBytes = _fileSizeOrNull(
+      _join(_rootPath, _currentRelativePath),
+    );
+    if (fileSizeBytes == null || fileSizeBytes <= 0) return;
+
+    final closedAt = _clock();
+    await _repository.addSegment(
+      SleepSegment(
+        sleepRecordId: recordId,
+        seq: _segmentSeq,
+        filePath: _currentRelativePath,
+        fileSizeBytes: fileSizeBytes,
+        durationSeconds: closedAt.difference(_segmentStartedAt).inSeconds,
+        startedAt: _segmentStartedAt.millisecondsSinceEpoch,
+        createdAt: closedAt.millisecondsSinceEpoch,
+      ),
+    );
   }
 
   /// 清空会话状态，回到空闲
