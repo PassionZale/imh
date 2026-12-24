@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:zero_inspector_kit/zero_inspector_kit.dart';
 import 'package:imh/services/current_user_service.dart';
@@ -29,6 +31,10 @@ void main() async {
     await NotificationService.instance.startService();
     await NotificationService.instance.pushCurrentStatus();
   }
+
+  // 睡眠录音启动收尾：收尾上次异常退出的残留会话并清理孤儿音频目录。
+  // 异步执行不阻塞启动；失败仅记日志，不影响 App 其他功能。
+  unawaited(SleepAudioService.instance.recoverOnStartup());
 }
 
 class MyApp extends StatefulWidget {
