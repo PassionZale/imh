@@ -10,6 +10,13 @@ class RecordSleepAudioRecorderGateway implements SleepAudioRecorderGateway {
   final AudioRecorder _recorder = AudioRecorder();
 
   @override
+  Future<bool> hasPermission() {
+    // record 自带权限 API：已授权直接返回 true，否则弹系统运行时授权框。
+    // 时序约定：先经此方法取得 RECORD_AUDIO 授权，再调用 start() 开始录音。
+    return _recorder.hasPermission();
+  }
+
+  @override
   Future<void> start(String absoluteFilePath) {
     return _recorder.start(
       const RecordConfig(
@@ -31,6 +38,7 @@ class RecordSleepAudioRecorderGateway implements SleepAudioRecorderGateway {
   }
 
   /// 释放底层录音资源（App 生命周期结束时调用）
+  @override
   Future<void> dispose() {
     return _recorder.dispose();
   }

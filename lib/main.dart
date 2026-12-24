@@ -3,6 +3,7 @@ import 'package:zero_inspector_kit/zero_inspector_kit.dart';
 import 'package:imh/services/current_user_service.dart';
 import 'package:imh/services/llm_service.dart';
 import 'package:imh/services/notification_service.dart';
+import 'package:imh/services/sleep_audio/sleep_audio_service.dart';
 import 'package:imh/services/theme_service.dart';
 import 'package:imh/services/version_update_service.dart';
 import 'package:imh/theme/app_theme.dart';
@@ -30,8 +31,34 @@ void main() async {
   }
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   const MyApp({super.key});
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    super.didChangeAppLifecycleState(state);
+    // App 生命周期结束（进程销毁）时释放睡眠录音底层资源
+    if (state == AppLifecycleState.detached) {
+      SleepAudioService.instance.dispose();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {

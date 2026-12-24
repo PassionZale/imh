@@ -399,6 +399,9 @@ class _FakeRecorderGateway implements SleepAudioRecorderGateway {
   String? _activePath;
 
   @override
+  Future<bool> hasPermission() async => true;
+
+  @override
   Future<void> start(String absoluteFilePath) async {
     if (startError != null) throw startError!;
     if (_activePath != null) {
@@ -417,6 +420,9 @@ class _FakeRecorderGateway implements SleepAudioRecorderGateway {
     _activePath = null;
     stopCalls++;
   }
+
+  @override
+  Future<void> dispose() async {}
 }
 
 /// 定时器工厂桩：记录调度参数，由测试手动触发回调（配合可控时钟）。
