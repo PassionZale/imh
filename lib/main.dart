@@ -6,9 +6,11 @@ import 'package:imh/services/notification_service.dart';
 import 'package:imh/services/sleep_audio/sleep_audio_service.dart';
 import 'package:imh/services/theme_service.dart';
 import 'package:imh/services/version_update_service.dart';
+import 'package:imh/theme/app_page_route.dart';
 import 'package:imh/theme/app_theme.dart';
 import 'package:imh/pages/create_user_page.dart';
 import 'package:imh/pages/index_page.dart';
+import 'package:imh/pages/settings/sleep_audio/sleep_record_list_page.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -39,10 +41,28 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
+  final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
+  bool _sleepRecordPageOpen = false;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // 原生常驻通知/锁屏卡片桥：点通知回到睡眠录音页面
+    SleepAudioService.instance.bindNativeBridge(
+      onOpenRecordPage: _openSleepRecordPage,
+    );
+  }
+
+  /// 点常驻通知（或锁屏卡片）回到睡眠录音页面
+  void _openSleepRecordPage() {
+    if (CurrentUserService.instance.currentUser == null) return;
+    final navigator = _navigatorKey.currentState;
+    if (navigator == null || _sleepRecordPageOpen) return;
+    _sleepRecordPageOpen = true;
+    navigator
+        .push(AppPageRoute(builder: (_) => const SleepRecordListPage()))
+        .whenComplete(() => _sleepRecordPageOpen = false);
   }
 
   @override
@@ -67,6 +87,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
       builder: (context, _) {
         return MaterialApp(
           title: 'IMH',
+          navigatorKey: _navigatorKey,
           navigatorObservers: [InspectorRouteObserver()],
           theme: AppTheme.lightTheme,
           darkTheme: AppTheme.darkTheme,
