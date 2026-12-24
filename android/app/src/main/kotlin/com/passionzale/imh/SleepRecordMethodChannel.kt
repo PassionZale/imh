@@ -77,7 +77,9 @@ object SleepRecordMethodChannel {
 
     /**
      * 通知/锁屏卡片「停止」：请求 Dart 侧完整收尾。
-     * Dart 应答（或无应答，如引擎不可用）后回调 [onSettled]。
+     * [onSettled] 不区分 Dart 应答值：success/error/notImplemented
+     * （含通道未初始化、引擎不可用等无应答场景）都无条件回调，
+     * 由调用方兜底停服，避免 Dart 收尾失败或无响应时通知与实际状态失真。
      */
     fun notifyStopRequested(onSettled: () -> Unit) {
         val methodChannel = channel

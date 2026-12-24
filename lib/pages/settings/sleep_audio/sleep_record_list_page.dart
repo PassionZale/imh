@@ -421,7 +421,7 @@ class _RecordingControlCard extends StatelessWidget {
           ),
           SizedBox(height: AppTheme.spacing.sm),
           Text(
-            '按 15 分钟自动分段 · 录音期间请保持屏幕点亮',
+            '按 15 分钟自动分段 · 息屏后录音持续不中断',
             style: textTheme.labelSmall?.copyWith(
               color: colorScheme.onSurfaceVariant,
             ),
