@@ -25,7 +25,7 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 5,
+      version: 6,
       onCreate: _onCreate,
       onUpgrade: _onUpgrade,
     );
@@ -83,6 +83,34 @@ class DatabaseHelper {
         created_at INTEGER NOT NULL               -- 创建时间（毫秒时间戳）
       )
     ''');
+
+    await db.execute('''
+      CREATE TABLE sleep_record (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,     -- 主键 ID
+        date TEXT NOT NULL,                       -- 就寝日期（格式：YYYY-MM-DD），跨零点的录音整夜归属就寝那天
+        started_at INTEGER NOT NULL,              -- 开始录音时间（毫秒时间戳）
+        ended_at INTEGER,                         -- 结束录音时间（毫秒时间戳），null=录音中
+        duration_seconds INTEGER,                 -- 总录音时长（秒），完成会话时按分段聚合
+        audio_dir TEXT NOT NULL,                  -- 音频相对目录，读取时拼接根目录
+        segment_count INTEGER NOT NULL DEFAULT 0, -- 分段数量
+        total_size_bytes INTEGER NOT NULL DEFAULT 0, -- 音频总大小（字节）
+        created_at INTEGER NOT NULL,              -- 创建时间（毫秒时间戳）
+        updated_at INTEGER NOT NULL               -- 更新时间（毫秒时间戳）
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE sleep_segment (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,     -- 主键 ID
+        sleep_record_id INTEGER NOT NULL,         -- 关联的睡眠录音记录 ID
+        seq INTEGER NOT NULL,                     -- 分段序号（从 0 起）
+        file_path TEXT NOT NULL,                  -- 音频文件相对路径，读取时拼接根目录
+        file_size_bytes INTEGER,                  -- 文件大小（字节）
+        duration_seconds INTEGER,                 -- 分段时长（秒）
+        started_at INTEGER NOT NULL,              -- 分段开始录音时间（毫秒时间戳）
+        created_at INTEGER NOT NULL               -- 创建时间（毫秒时间戳）
+      )
+    ''');
   }
 
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
@@ -111,6 +139,35 @@ class DatabaseHelper {
       await db.execute(
         'ALTER TABLE check_in_tasks ADD COLUMN makeup_days INTEGER NOT NULL DEFAULT 3',
       );
+    }
+    if (oldVersion < 6) {
+      // 新增睡眠录音两表
+      await db.execute('''
+        CREATE TABLE sleep_record (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,     -- 主键 ID
+          date TEXT NOT NULL,                       -- 就寝日期（格式：YYYY-MM-DD），跨零点的录音整夜归属就寝那天
+          started_at INTEGER NOT NULL,              -- 开始录音时间（毫秒时间戳）
+          ended_at INTEGER,                         -- 结束录音时间（毫秒时间戳），null=录音中
+          duration_seconds INTEGER,                 -- 总录音时长（秒），完成会话时按分段聚合
+          audio_dir TEXT NOT NULL,                  -- 音频相对目录，读取时拼接根目录
+          segment_count INTEGER NOT NULL DEFAULT 0, -- 分段数量
+          total_size_bytes INTEGER NOT NULL DEFAULT 0, -- 音频总大小（字节）
+          created_at INTEGER NOT NULL,              -- 创建时间（毫秒时间戳）
+          updated_at INTEGER NOT NULL               -- 更新时间（毫秒时间戳）
+        )
+      ''');
+      await db.execute('''
+        CREATE TABLE sleep_segment (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,     -- 主键 ID
+          sleep_record_id INTEGER NOT NULL,         -- 关联的睡眠录音记录 ID
+          seq INTEGER NOT NULL,                     -- 分段序号（从 0 起）
+          file_path TEXT NOT NULL,                  -- 音频文件相对路径，读取时拼接根目录
+          file_size_bytes INTEGER,                  -- 文件大小（字节）
+          duration_seconds INTEGER,                 -- 分段时长（秒）
+          started_at INTEGER NOT NULL,              -- 分段开始录音时间（毫秒时间戳）
+          created_at INTEGER NOT NULL               -- 创建时间（毫秒时间戳）
+        )
+      ''');
     }
   }
 

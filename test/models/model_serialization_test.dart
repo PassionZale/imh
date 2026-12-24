@@ -3,6 +3,8 @@ import 'package:imh/database/models/car.dart';
 import 'package:imh/database/models/car_fuel_record.dart';
 import 'package:imh/database/models/check_in_record.dart';
 import 'package:imh/database/models/check_in_task.dart';
+import 'package:imh/database/models/sleep_record.dart';
+import 'package:imh/database/models/sleep_segment.dart';
 import 'package:imh/database/models/user.dart';
 
 void main() {
@@ -270,6 +272,150 @@ void main() {
       final restored = User.fromJson(user.toJson());
       expect(restored.avatar, isNull);
       expect(restored.nickname, user.nickname);
+    });
+  });
+
+  group('SleepRecord 序列化', () {
+    test('toMap 使用 snake_case 键名，时间为毫秒时间戳', () {
+      final record = SleepRecord(
+        id: 1,
+        date: '2026-12-23',
+        startedAt: 1766473200000,
+        endedAt: 1766505600000,
+        durationSeconds: 32400,
+        audioDir: 'sleep_audio/20261223_2300',
+        segmentCount: 32,
+        totalSizeBytes: 120586240,
+        createdAt: 1766473200000,
+        updatedAt: 1766505600000,
+      );
+
+      expect(record.toMap(), {
+        'id': 1,
+        'date': '2026-12-23',
+        'started_at': 1766473200000,
+        'ended_at': 1766505600000,
+        'duration_seconds': 32400,
+        'audio_dir': 'sleep_audio/20261223_2300',
+        'segment_count': 32,
+        'total_size_bytes': 120586240,
+        'created_at': 1766473200000,
+        'updated_at': 1766505600000,
+      });
+    });
+
+    test('fromMap(toMap) 完整往返', () {
+      final record = SleepRecord(
+        id: 1,
+        date: '2026-12-23',
+        startedAt: 1766473200000,
+        endedAt: 1766505600000,
+        durationSeconds: 32400,
+        audioDir: 'sleep_audio/20261223_2300',
+        segmentCount: 32,
+        totalSizeBytes: 120586240,
+        createdAt: 1766473200000,
+        updatedAt: 1766505600000,
+      );
+
+      final restored = SleepRecord.fromMap(record.toMap());
+      expect(restored.id, record.id);
+      expect(restored.date, record.date);
+      expect(restored.startedAt, record.startedAt);
+      expect(restored.endedAt, record.endedAt);
+      expect(restored.durationSeconds, record.durationSeconds);
+      expect(restored.audioDir, record.audioDir);
+      expect(restored.segmentCount, record.segmentCount);
+      expect(restored.totalSizeBytes, record.totalSizeBytes);
+      expect(restored.createdAt, record.createdAt);
+      expect(restored.updatedAt, record.updatedAt);
+    });
+
+    test('录音中（ended_at/duration_seconds 为 null）往返保持 null', () {
+      final record = SleepRecord(
+        id: 2,
+        date: '2026-12-24',
+        startedAt: 1766500000000,
+        audioDir: 'sleep_audio/20261224_2300',
+        createdAt: 1766500000000,
+        updatedAt: 1766500000000,
+      );
+
+      final map = record.toMap();
+      expect(map['ended_at'], isNull);
+      expect(map['duration_seconds'], isNull);
+
+      final restored = SleepRecord.fromMap(map);
+      expect(restored.endedAt, isNull);
+      expect(restored.durationSeconds, isNull);
+    });
+  });
+
+  group('SleepSegment 序列化', () {
+    test('toMap 使用 snake_case 键名，时间为毫秒时间戳', () {
+      final segment = SleepSegment(
+        id: 1,
+        sleepRecordId: 2,
+        seq: 0,
+        filePath: 'sleep_audio/20261223_2300/seg_000.m4a',
+        fileSizeBytes: 3782528,
+        durationSeconds: 900,
+        startedAt: 1766473200000,
+        createdAt: 1766473260000,
+      );
+
+      expect(segment.toMap(), {
+        'id': 1,
+        'sleep_record_id': 2,
+        'seq': 0,
+        'file_path': 'sleep_audio/20261223_2300/seg_000.m4a',
+        'file_size_bytes': 3782528,
+        'duration_seconds': 900,
+        'started_at': 1766473200000,
+        'created_at': 1766473260000,
+      });
+    });
+
+    test('fromMap(toMap) 完整往返', () {
+      final segment = SleepSegment(
+        id: 3,
+        sleepRecordId: 2,
+        seq: 1,
+        filePath: 'sleep_audio/20261223_2300/seg_001.m4a',
+        fileSizeBytes: 3782528,
+        durationSeconds: 900,
+        startedAt: 1766474100000,
+        createdAt: 1766474160000,
+      );
+
+      final restored = SleepSegment.fromMap(segment.toMap());
+      expect(restored.id, segment.id);
+      expect(restored.sleepRecordId, segment.sleepRecordId);
+      expect(restored.seq, segment.seq);
+      expect(restored.filePath, segment.filePath);
+      expect(restored.fileSizeBytes, segment.fileSizeBytes);
+      expect(restored.durationSeconds, segment.durationSeconds);
+      expect(restored.startedAt, segment.startedAt);
+      expect(restored.createdAt, segment.createdAt);
+    });
+
+    test('file_size_bytes/duration_seconds 为 null 时往返保持 null', () {
+      final segment = SleepSegment(
+        id: 4,
+        sleepRecordId: 2,
+        seq: 2,
+        filePath: 'sleep_audio/20261223_2300/seg_002.m4a',
+        startedAt: 1766475000000,
+        createdAt: 1766475000000,
+      );
+
+      final map = segment.toMap();
+      expect(map['file_size_bytes'], isNull);
+      expect(map['duration_seconds'], isNull);
+
+      final restored = SleepSegment.fromMap(map);
+      expect(restored.fileSizeBytes, isNull);
+      expect(restored.durationSeconds, isNull);
     });
   });
 }
